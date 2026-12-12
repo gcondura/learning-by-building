@@ -1,0 +1,86 @@
+# SP804 dual timer: the module
+
+This module is the device model the lessons build, one behavior at a time.
+At the start of lesson 1 it is an empty device that builds and loads; by
+the end of lesson 8 it models both timers of the Arm SP804 closely enough
+for the Linux `timer-sp804` driver's expectations.
+
+## Sources
+
+| Source | Where | Used for | Licence |
+|---|---|---|---|
+| *ARM Dual-Timer Module (SP804) Technical Reference Manual*, ARM DDI 0271D, issue D (23 January 2004), revision r1p0 | Arm developer documentation, <https://developer.arm.com/documentation/ddi0271/> (address not checked from the setup session, which could not reach Arm's site; the maintainer supplied a copy of issue D) | Register map, reset values, behavior. Cited as "DDI 0271D §x.y" | Arm documentation terms: cite, do not copy large passages |
+| DML 1.4 reference manual and Simics documentation | Shipped with the public Simics release 2026.42 (Simics Base 7); after setup, run `./simics` then `help`, or open `simics/documentation/` | Language and simulator reference | Intel licence: cite, do not copy |
+| Linux `drivers/clocksource/timer-sp804.c` and `timer-sp.h` | <https://github.com/torvalds/linux/blob/master/drivers/clocksource/timer-sp804.c> | How a real driver programs the device (lesson 8) | GPL-2.0: read only |
+| QEMU `hw/timer/arm_timer.c` | <https://gitlab.com/qemu-project/qemu/-/blob/master/hw/timer/arm_timer.c> | Another simulator's model of the same device, for comparison | GPL: read only |
+
+The manual is not stored in this repository. Learners need their own copy.
+
+## Build, test, run
+
+Install Simics and set up the project once (see the top-level
+[`README.md`](../../../README.md)). Then, from `simics/`:
+
+```bash
+source .venv/bin/activate
+```
+
+```bash
+make sp804
+```
+
+```bash
+./bin/test-runner modules/sp804/test
+```
+
+```bash
+./simics --batch-mode modules/sp804/test/s-load.py -e quit
+```
+
+```bash
+./simics
+```
+
+Inside an interactive session, load the module and create a device:
+
+```text
+simics> load-module sp804
+simics> @SIM_create_object("sp804", "timer")
+simics> quit
+```
+
+After rebuilding, quit Simics and start it again: a running session keeps
+the module it loaded first.
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `sp804.dml` | The model you edit during a lesson |
+| `Makefile` | Module build file |
+| `snapshots/` | `lesson-00-start.dml`, then `lesson-NN-end.dml` for each finished lesson. Lesson N starts from lesson N-1's end snapshot |
+| `lessons/` | One chapter per lesson |
+| `prompts/` | Lesson prompt templates, mode templates, and one start prompt per lesson |
+| `test/` | Tests run by `./bin/test-runner` |
+
+To start a lesson, copy its starting snapshot over `sp804.dml`, then build.
+
+## Lessons
+
+Section numbers refer to ARM DDI 0271D.
+
+| # | Lesson | Objective | Manual sections | Starts from | Expected tests | Status |
+|---|---|---|---|---|---|---|
+| 1 | Reading a specification | Read the register map; add timer 1's `Load` and `Value` registers with their reset values. Writing `Load` sets `Value` at once; `Value` is read-only | Preface "Register fields"; 1.1–1.3; 2.1; 2.2.3; 3.1 (Table 3-1); 3.2.1; 3.2.2 | `snapshots/lesson-00-start.dml` | Reset values (`Load` = 0, `Value` = `0xFFFFFFFF`); `Load` reads back what was written; `Value` equals `Load` after a write; writes to `Value` change nothing | Prompt ready |
+| 2 | Counting in simulated time | `Value` counts down at the timer clock rate once `TimerEn` is set; disabling holds the value. Compare computing the value on read with updating it on every tick | 2.2.2; 2.2.4; 2.2.6 (free-running, 32-bit only); 2.2.8; 3.2.3 (`TimerEn`) | `snapshots/lesson-01-end.dml` | After N timer clock cycles `Value` dropped by N; no change while disabled; resumes from the held value; wraps from 0 to `0xFFFFFFFF` | Planned |
+| 3 | Control and modes | All of `TimerXControl`: reset value `0x20`; free-running, periodic, and one-shot; 16- and 32-bit; prescale 1, 16, 256. Meet the manual's `TimerMode` contradiction | 2.2.5; 2.2.6; 2.2.8 (Table 2-1); 3.2.2 note; 3.2.3 (Table 3-2) | `snapshots/lesson-02-end.dml` | Control resets to `0x20`; periodic reloads from `Load`; one-shot halts at 0; 16-bit wraps to `0xFFFF` and keeps the high half; prescale stretches the period by 16 and 256 | Planned |
+| 4 | Interrupts | Raw and masked status, `IntEnable`, clearing by any write to `IntClr`, and a level interrupt output `TIMINT1` connected to a receiver. `Load` = 0 interrupts at once | 2.2.7 (Figures 2-8, 2-9); 2.2.8 note; 3.2.4–3.2.6; A.2 | `snapshots/lesson-03-end.dml` | RIS sets when the count reaches 0; MIS = RIS AND `IntEnable`; the signal is raised and lowered with MIS; `IntClr` clears it; masking hides MIS but not RIS | Planned |
+| 5 | Reload semantics | `Load` restarts the count; `BGLoad` changes only the next period. Both read back the same value | 2.1; 2.2.6 (periodic); 3.2.1; 3.2.7 | `snapshots/lesson-04-end.dml` | `BGLoad` write leaves `Value` counting; the next reload uses it; reading `Load` after a `BGLoad` write returns it; `Load` then `BGLoad` before a tick | Planned |
+| 6 | Two timers | Model timer 2 by reusing timer 1's code, and add the combined output `TIMINTC` | 1.2; 2.2.2; Figure 2-1; Table 3-1; A.2 | `snapshots/lesson-05-end.dml` | All earlier tests pass for both timers; the timers are independent; `TIMINTC` is the OR of the two | Planned |
+| 7 | Identification and integration | Peripheral and PrimeCell ID registers; the integration test registers; mapping the device into a memory space; allowed access sizes and reserved addresses | Preface "Register fields"; 2.2.9; 3.2.8; 3.2.9; 4.1; 4.3 | `snapshots/lesson-06-end.dml` | ID registers read `0x04 0x18 0x14 0x00 0x0D 0xF0 0x05 0xB1`; accesses through a memory space reach the device; non-word and reserved accesses behave as documented in the model | Planned |
+| 8 | Validating against software | Walk through what the Linux driver writes and reads, and check the model against that sequence | All of chapter 3; Linux `timer-sp804.c` and `timer-sp.h` | `snapshots/lesson-07-end.dml` | A test replays the driver's clocksource and clockevent setup (periodic and one-shot) and checks values and interrupts | Planned |
+
+## Known simplifications
+
+None yet. Each lesson adds the simplifications it makes here, and in the
+code and chapter.

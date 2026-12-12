@@ -1,0 +1,14 @@
+// © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+//
+// Lesson 0 starting point: an Arm SP804 dual timer (ARM DDI 0271D) device
+// with no registers yet. It builds, loads, and can be instantiated; lesson 1
+// adds the first registers.
+
+dml 1.4;
+
+device sp804;
+
+param desc = "Arm SP804 dual timer (learning model)";
+param documentation = "A model of the Arm Dual-Timer Module (SP804),"
+    + " built step by step from ARM DDI 0271D. This version has no"
+    + " registers yet.";

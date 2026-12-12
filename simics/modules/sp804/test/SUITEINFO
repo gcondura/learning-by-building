@@ -1,0 +1,2 @@
+# Marks this directory as a Simics test suite for ./bin/test-runner.
+# Format: Simics Reference Manual, "Test suite" (SUITEINFO).
