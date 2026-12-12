@@ -1,0 +1,57 @@
+# Lesson start template
+
+Copy this file to `lesson-NN-start.md` and fill in every `<...>` field to
+write the prompt for lesson NN. The finished prompt is what a learner pastes
+into a new agent session. Keep it short: the agent reads the repository
+itself, and the tutoring rules are already in [`AGENTS.md`](../../../../AGENTS.md).
+
+```text
+Lesson NN of the SP804 project: <lesson title>.
+
+About me (fill in or delete):
+- Background: <for example: software engineer, no hardware experience>
+- Pace: <for example: one hour, stop after the first working test>
+- Mode: <desk | running>; follow prompts/<desk-mode|running-mode>.md.
+
+Objective:
+<one or two sentences: the behavior the model gains in this lesson>
+
+Read first, with me:
+- ARM DDI 0271D <section numbers and titles>
+- <DML 1.4 reference manual or Simics documentation chapters, if any>
+
+Start from:
+- Snapshot: simics/modules/sp804/snapshots/<lesson-NN-1-end.dml or lesson-00-start.dml>
+- Startup script: <simics/modules/sp804/... or "none yet">
+- Tests that already pass: <list, or "none yet">
+
+Already established in earlier lessons:
+- <concept, with the chapter in lessons/ that records it>
+
+Open questions carried over:
+- <question from the previous chapter's "Remaining questions">
+
+By the end I should be able to:
+- explain <concept> in my own words;
+- implement <behavior> without help;
+- predict <observable result> before running it.
+
+Done when:
+- the new behavior has tests in simics/modules/sp804/test/ and the full suite
+  passes with ./bin/test-runner;
+- lessons/lesson-NN-<slug>.md is written from prompts/lesson-summary.md;
+- snapshots/lesson-NN-end.dml holds the finished model;
+- prompts/lesson-<NN+1>-start.md is written from this template;
+- the lesson table in simics/modules/sp804/README.md is updated;
+- the work is committed in small steps that name their sources.
+```
+
+## Notes for whoever fills this in
+
+- Take the objective, manual sections, and expected tests from the lesson
+  table in [`../README.md`](../README.md); change the table if the lesson
+  changed.
+- List only what earlier sessions actually showed. "Encountered" is not
+  "can explain".
+- Carry the previous chapter's remaining questions forward, or say they were
+  resolved.
