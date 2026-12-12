@@ -1,7 +1,8 @@
 # Brief: Learning by Building
 
 This brief starts a new, self-contained learning project. Give it to a fresh
-AI session as the first message, together with the rules below.
+AI agent session as the first message. The standing rules for every session
+are in [`AGENTS.md`](AGENTS.md); the agent loads them automatically.
 
 ## Goal
 
@@ -36,6 +37,21 @@ knowledge only.
    code and the chapter.
 5. **Record provenance:** commit from the first day, in small steps, with
    messages that say what was added and from which source.
+6. **Respect source licences:** GPL code such as the Linux driver or the QEMU
+   model may be read to understand behavior, but none of its code or comments
+   may be copied into this MIT-licensed project.
+
+## Sources to obtain
+
+Find the current location of each before the first lesson and record it in
+the module README.
+
+| Source | Use | Licence |
+|---|---|---|
+| *ARM Dual-Timer Module (SP804) Technical Reference Manual*, ARM DDI 0271, on Arm's developer documentation site | The specification: register map, reset values, behavior | Arm documentation terms; cite, do not copy large passages |
+| DML 1.4 reference manual and Simics documentation, shipped with the public Simics release (`./simics` then `help`, or the `documentation` folder `project-setup` creates) | Language and simulator reference | Intel licence; cite, do not copy |
+| Linux `drivers/clocksource/timer-sp804.c` | How a real driver programs the device | GPL-2.0; read only |
+| QEMU `hw/timer/arm_timer.c` | Another simulator's model of the same device | GPL; read only |
 
 ## Device: Arm SP804 dual timer
 
@@ -90,6 +106,7 @@ suggests a better one.
 
 ```text
 README.md            project overview and how to start
+AGENTS.md            standing rules for every agent session
 BRIEF.md             this brief
 LICENSE              MIT, for code
 LICENSE-docs         CC BY 4.0, for Markdown documentation
@@ -102,12 +119,13 @@ simics/              the Simics project; run project-setup here
         ├── README.md          build, test, run, and the lesson table
         ├── lessons/           one chapter per lesson
         ├── snapshots/         code at the start of lesson 1 and the end of each lesson
-        ├── prompts/           the AI tutor prompt used for each lesson
+        ├── prompts/           lesson-start, lesson-summary, mode templates, and one start prompt per lesson
         └── test/
 ```
 
 ## Already in place
 
+- `AGENTS.md`: the standing rules for every agent session.
 - `simics/scripts/install-simics.sh` downloads, verifies, and installs the
   public Simics release and sets up the project: run
   `simics/scripts/install-simics.sh --help`.
@@ -118,11 +136,52 @@ with the public release of the Intel® Simics® Simulator; it is an independent
 project, not affiliated with, sponsored by, or endorsed by Intel; Intel and
 Simics are trademarks of Intel Corporation or its subsidiaries.
 
-## How each lesson is written
+## How each lesson works
 
-1. Start a new AI conversation with the lesson's prompt from `prompts/`.
-2. Read the relevant part of the manual first, then predict the behavior.
-3. Change the model in small steps: edit, build, restart Simics, test.
-4. Add tests for the new behavior and run the full suite.
-5. Write the chapter in `lessons/`, citing the manual sections used.
-6. Save the snapshot, write the next lesson's prompt, and commit.
+Each lesson is one new agent session, started from that lesson's prompt. The
+same steps serve the maintainer writing the project and a reader following it
+later.
+
+1. Open the repository with an agent and paste
+   `simics/modules/sp804/prompts/lesson-NN-start.md`. `AGENTS.md` loads
+   automatically and makes the agent act as a tutor.
+2. Copy the lesson's starting snapshot over `sp804.dml`, build, and load it.
+3. Read the relevant part of the manual first, then predict the behavior.
+4. Change the model in small steps: edit, build, restart Simics, test.
+5. Add tests for the new behavior and run the full suite.
+6. Write the chapter in `lessons/`, citing the manual sections used.
+7. Save the snapshot, write the next lesson's prompt, and commit.
+
+### What a lesson prompt contains
+
+A chat cannot see the repository, so chat prompts had to carry the whole
+project state. An agent reads the files itself, so a lesson prompt stays short:
+
+- the lesson's objective and the behavior to add;
+- the manual sections to read;
+- the starting snapshot and the startup script to use;
+- what the learner should be able to explain and implement afterwards;
+- the definition of done: tests, chapter, snapshot, next prompt;
+- a placeholder for the learner's background and pace, which a reader fills
+  in.
+
+It does not repeat the tutoring rules; those are in `AGENTS.md`.
+
+## First session
+
+The first session sets the project up; it is not a lesson. In it:
+
+1. Read `AGENTS.md` and this brief.
+2. Locate the sources above. Ask the maintainer for the SP804 manual if it
+   cannot be downloaded, and verify every item in the register checklist
+   against it. Correct this brief where the manual differs.
+3. Write generic prompt templates in
+   `simics/modules/sp804/prompts/`: `lesson-start.md`, `lesson-summary.md`,
+   and the running-mode and desk-mode variants.
+4. Turn the lesson outline into a lesson table: objective, manual sections,
+   starting snapshot, and expected tests for each lesson.
+5. Create `simics/modules/sp804/` with a README (build, test, run, and the
+   lesson table), `snapshots/lesson-00-start.dml` (a device that builds and
+   loads but has no registers yet), and the module build file.
+6. Confirm the empty device builds and loads, write
+   `prompts/lesson-01-start.md`, and commit.
