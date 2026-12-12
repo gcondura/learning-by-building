@@ -1,0 +1,22 @@
+Documentation licence
+
+Copyright (c) 2026 gcondura
+
+The documentation in this repository is licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0).
+
+Documentation means every Markdown file (*.md), including READMEs, guides,
+handbook chapters, lesson notes, and prompts. All other files are code and are
+licensed under the MIT License in LICENSE.
+
+You may share and adapt the documentation for any purpose, including
+commercially, provided you give appropriate credit, link to the licence, and
+indicate whether changes were made.
+
+Suggested credit:
+
+    "Learning by Building" by gcondura, licensed under CC BY 4.0.
+    https://github.com/gcondura/learning-by-building
+
+Full licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+Summary: https://creativecommons.org/licenses/by/4.0/

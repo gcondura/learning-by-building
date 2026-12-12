@@ -1,0 +1,40 @@
+# Simics build outputs
+**/bin/
+**/linux64/
+**/logs/
+**/.modcache
+**/.project-properties/
+
+# Files project-setup generates or copies from Simics Base; recreate with project-setup
+/simics/config.mk
+/simics/simics
+/simics/python
+/simics/documentation
+/simics/targets/
+/simics/.venv/
+/simics/GNUmakefile
+/simics/compiler.mk
+/simics/cmake-wrapper.mk
+/simics/CMakeLists.txt
+/simics/gui-requirements.txt
+/simics/requirements.txt
+
+# Python
+**/__pycache__/
+*.py[cod]
+
+# Temporary and editor files
+*.log
+*.tmp
+*.swp
+*~
+.idea/
+.vscode/
+.DS_Store
+
+# Secrets and downloads
+.env
+.env.*
+*.pem
+*.key
+downloads/
