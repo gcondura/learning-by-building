@@ -4,8 +4,21 @@ A free, step-by-step project for learning device modeling in the Intel®
 Simics® Simulator with DML 1.4, built around a real, publicly documented
 peripheral: the Arm SP804 dual timer.
 
-**Status: starting.** The plan and the rules the project follows are in
-[`BRIEF.md`](BRIEF.md).
+**Status: set up; lesson 1 is ready to start.** The plan and the rules the
+project follows are in [`BRIEF.md`](BRIEF.md) and [`AGENTS.md`](AGENTS.md).
+The device model, the lesson table, and the sources are in
+[`simics/modules/sp804/`](simics/modules/sp804/README.md).
+
+## Start a lesson
+
+1. Install Simics and set up the project (below).
+2. Open this repository with an AI coding agent.
+3. Paste the lesson's prompt, starting with
+   [`simics/modules/sp804/prompts/lesson-01-start.md`](simics/modules/sp804/prompts/lesson-01-start.md).
+
+You also need your own copy of the *ARM Dual-Timer Module (SP804)
+Technical Reference Manual*, ARM DDI 0271D, from Arm's developer
+documentation site.
 
 ## Get Simics
 
