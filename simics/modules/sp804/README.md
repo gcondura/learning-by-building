@@ -9,12 +9,12 @@ for the Linux `timer-sp804` driver's expectations.
 
 | Source | Where | Used for | Licence |
 |---|---|---|---|
-| *ARM Dual-Timer Module (SP804) Technical Reference Manual*, ARM DDI 0271D, issue D (23 January 2004), revision r1p0 | Arm developer documentation, <https://developer.arm.com/documentation/ddi0271/> (address not checked from the setup session, which could not reach Arm's site; the maintainer supplied a copy of issue D) | Register map, reset values, behavior. Cited as "DDI 0271D §x.y" | Arm documentation terms: cite, do not copy large passages |
+| *ARM Dual-Timer Module (SP804) Technical Reference Manual*, ARM DDI 0271D, issue D (23 January 2004), revision r1p0 | PDF from Arm's documentation service: <https://documentation-service.arm.com/static/5e8e2102fd977155116a4aef> (checked 2026-12-12: serves issue D, r1p0, identical to the copy the maintainer supplied) | Register map, reset values, behavior. Cited as "DDI 0271D §x.y" | Arm documentation terms: cite, do not copy large passages |
 | DML 1.4 reference manual and Simics documentation | Shipped with the public Simics release 2026.42 (Simics Base 7); after setup, run `./simics` then `help`, or open `simics/documentation/` | Language and simulator reference | Intel licence: cite, do not copy |
 | Linux `drivers/clocksource/timer-sp804.c` and `timer-sp.h` | <https://github.com/torvalds/linux/blob/master/drivers/clocksource/timer-sp804.c> | How a real driver programs the device (lesson 8) | GPL-2.0: read only |
 | QEMU `hw/timer/arm_timer.c` | <https://gitlab.com/qemu-project/qemu/-/blob/master/hw/timer/arm_timer.c> | Another simulator's model of the same device, for comparison | GPL: read only |
 
-The manual is not stored in this repository. Learners need their own copy.
+The manual is not stored in this repository. Download your own copy from the address above.
 
 ## Build, test, run
 

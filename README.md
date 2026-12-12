@@ -17,8 +17,8 @@ The device model, the lesson table, and the sources are in
    [`simics/modules/sp804/prompts/lesson-01-start.md`](simics/modules/sp804/prompts/lesson-01-start.md).
 
 You also need your own copy of the *ARM Dual-Timer Module (SP804)
-Technical Reference Manual*, ARM DDI 0271D, from Arm's developer
-documentation site.
+Technical Reference Manual*, ARM DDI 0271D, a free PDF from Arm:
+<https://documentation-service.arm.com/static/5e8e2102fd977155116a4aef>.
 
 ## Get Simics
 
