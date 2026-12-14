@@ -81,8 +81,10 @@ the first test suite, and keep tests runnable with `./bin/test-runner`.
 
 ## Lesson loop
 
-1. Start from the snapshot the lesson table lists: copy it over
-   `simics/modules/sp804/sp804.dml`, build, and load it.
+1. For a fresh lesson, start a personal branch from the preceding tag
+   as described in [README.md](README.md#start-a-lesson). Check the model
+   against the starting snapshot, build and load it. Preserve any work
+   in progress when resuming a lesson.
 2. Read the relevant manual section with the learner and agree on the
    behavior to add.
 3. Implement in small steps: predict, edit, build, restart Simics, check.
@@ -95,6 +97,25 @@ the first test suite, and keep tests runnable with `./bin/test-runner`.
      `simics/modules/sp804/prompts/lesson-start.md`;
    - update the lesson table in the module README;
    - commit.
+
+## Publishing a lesson (maintainers)
+
+Reserve `sp804-lesson-NN` for annotated tags. Use a distinct branch name
+such as `work/sp804-lesson-02` for development. Tag `sp804-lesson-00` marks
+the setup before lesson 1.
+
+When publishing a completed lesson, update the starting points in the root
+README and verify the tests, chapter, matching snapshot and next prompt.
+After merging, tag the verified merge commit on `main` with the two-digit
+lesson number. For example, for lesson 2 replace `<commit>` with its hash.
+
+```bash
+git tag -a sp804-lesson-02 <commit> -m "SP804 lesson 2: Counting in simulated time"
+git push origin refs/tags/sp804-lesson-02
+```
+
+Keep published tags fixed. Learners work on personal branches and never
+need to publish tags.
 
 ## Repository conventions
 

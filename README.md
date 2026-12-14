@@ -11,10 +11,34 @@ The device model, the lesson table, and the sources are in
 
 ## Start a lesson
 
-1. Install Simics and set up the project (below).
-2. Open this repository with an AI coding agent.
-3. Paste the lesson's prompt, starting with
-   [`simics/modules/sp804/prompts/lesson-01-start.md`](simics/modules/sp804/prompts/lesson-01-start.md).
+Each Git tag saves the whole project at a lesson boundary. Start from the
+previous tag so you get the prompt and earlier tests without the solution.
+
+| To begin | Start from | What you get |
+|---|---|---|
+| [Lesson 1](simics/modules/sp804/prompts/lesson-01-start.md) | `sp804-lesson-00` | Setup, empty device and load test |
+| [Lesson 2](simics/modules/sp804/prompts/lesson-02-start.md) | `sp804-lesson-01` | Completed lesson 1, chapter and register tests |
+
+After cloning, run these commands from `simics/` to start lesson 1 on
+your own branch.
+
+```bash
+git fetch origin --tags
+git switch -c my-lesson-01 sp804-lesson-00
+```
+
+Set up Simics (below), open the repository with your coding agent and paste
+the contents of `modules/sp804/prompts/lesson-01-start.md` from your branch.
+
+When you finish, commit your work on your branch. Compare your model with
+the reference solution, then start lesson 2 from that solution.
+
+```bash
+git diff HEAD sp804-lesson-01 -- modules/sp804/sp804.dml
+git switch -c my-lesson-02 sp804-lesson-01
+```
+
+Your work stays on `my-lesson-01`. Use the lesson 2 prompt on the new branch.
 
 You also need your own copy of the *ARM Dual-Timer Module (SP804)
 Technical Reference Manual*, ARM DDI 0271D, a free PDF from Arm:

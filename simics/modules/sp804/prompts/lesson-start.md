@@ -21,6 +21,7 @@ Read first, with me:
 - <DML 1.4 reference manual or Simics documentation chapters, if any>
 
 Start from:
+- Personal branch from the previous tag: sp804-lesson-<previous two-digit number>.
 - Snapshot: simics/modules/sp804/snapshots/<lesson-NN-1-end.dml or lesson-00-start.dml>
 - Startup script: <simics/modules/sp804/... or "none yet">
 - Tests that already pass: <list, or "none yet">

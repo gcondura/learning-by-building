@@ -33,8 +33,8 @@ frequency parameter). And from the Simics documentation: how a device
 gets simulated time through a clock object and its queue attribute.
 
 Start from:
-- Snapshot: simics/modules/sp804/snapshots/lesson-01-end.dml (copy it over
-  sp804.dml, then make sp804).
+- Snapshot: simics/modules/sp804/snapshots/lesson-01-end.dml (already in place
+  on a fresh branch from sp804-lesson-01). Run make sp804.
 - Startup script: none yet; tests create the device themselves.
 - Tests that already pass: test/s-load.py; test/s-timer1-registers.py
   (reset values, Load readback, Value follows a Load write, Value is

@@ -30,8 +30,8 @@ Register Banks and 3.6.7 Registers, and chapter 5, Standard Templates,
 section 5.2.4 read_only.
 
 Start from:
-- Snapshot: simics/modules/sp804/snapshots/lesson-00-start.dml (copy it over
-  sp804.dml, then make sp804).
+- Snapshot: simics/modules/sp804/snapshots/lesson-00-start.dml (already in place
+  on a fresh branch from sp804-lesson-00). Run make sp804.
 - Startup script: none yet; tests create the device themselves.
 - Tests that already pass: test/s-load.py (the device can be created).
 

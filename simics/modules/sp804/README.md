@@ -63,7 +63,10 @@ the module it loaded first.
 | `prompts/` | Lesson prompt templates, mode templates, and one start prompt per lesson |
 | `test/` | Tests run by `./bin/test-runner` |
 
-To start a lesson, copy its starting snapshot over `sp804.dml`, then build.
+[Start a lesson on your own branch](../../../README.md#start-a-lesson)
+from the preceding tag. The tagged model already matches the starting
+snapshot. Copy the snapshot over `sp804.dml` only to reset the model after
+saving your work. A snapshot leaves the tests, prompts and chapters unchanged.
 
 ## Lessons
 

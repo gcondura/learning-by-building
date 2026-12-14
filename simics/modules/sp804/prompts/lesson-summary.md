@@ -43,4 +43,7 @@ explanation, implementation, testing, or debugging.
 
 Then list the files that should be committed: the chapter, the snapshot,
 the next lesson's prompt, the README lesson table, and any test or script.
+For maintainers, include the next lesson's starting tag in the root README
+and follow the publishing steps in [AGENTS.md](../../../../AGENTS.md)
+after merging.
 ```
