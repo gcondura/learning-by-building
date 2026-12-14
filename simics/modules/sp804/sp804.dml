@@ -1,14 +1,35 @@
 // © 2026 gcondura. MIT licence; see LICENSE at the repository root.
 //
-// Lesson 0 starting point: an Arm SP804 dual timer (ARM DDI 0271D) device
-// with no registers yet. It builds, loads, and can be instantiated; lesson 1
-// adds the first registers.
+// End of lesson 1: an Arm SP804 dual timer (ARM DDI 0271D) device with
+// timer 1's Load and Value registers (Table 3-1, sections 3.2.1 and 3.2.2).
+// Nothing counts yet: Value changes only when Load is written.
 
 dml 1.4;
 
 device sp804;
 
+import "utility.dml";
+
 param desc = "Arm SP804 dual timer (learning model)";
 param documentation = "A model of the Arm Dual-Timer Module (SP804),"
-    + " built step by step from ARM DDI 0271D. This version has no"
-    + " registers yet.";
+    + " built step by step from ARM DDI 0271D. This version has"
+    + " timer 1's Load and Value registers; nothing counts yet.";
+
+bank regs {
+    // Simplification (ARM DDI 0271D, §3.2.1 and §3.2.2):
+    // Update the software-visible Value immediately on a Load write.
+    // Internal counter timing and the next enabled TIMCLK edge
+    // will be modeled in a later lesson.
+    register Timer1Load size 4 @ 0x00 is write {
+        param init_val = 0x00000000;
+
+        method write(uint64 value) {
+            default(value);
+            regs.Timer1Value.val = value;
+        }
+    }
+
+    register Timer1Value size 4 @ 0x04 is read_only {
+        param init_val = 0xFFFFFFFF;
+    }
+}

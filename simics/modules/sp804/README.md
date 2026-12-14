@@ -71,8 +71,8 @@ Section numbers refer to ARM DDI 0271D.
 
 | # | Lesson | Objective | Manual sections | Starts from | Expected tests | Status |
 |---|---|---|---|---|---|---|
-| 1 | Reading a specification | Read the register map; add timer 1's `Load` and `Value` registers with their reset values. Writing `Load` sets `Value` at once; `Value` is read-only | Preface "Register fields"; 1.1–1.3; 2.1; 2.2.3; 3.1 (Table 3-1); 3.2.1; 3.2.2 | `snapshots/lesson-00-start.dml` | Reset values (`Load` = 0, `Value` = `0xFFFFFFFF`); `Load` reads back what was written; `Value` equals `Load` after a write; writes to `Value` change nothing | Prompt ready |
-| 2 | Counting in simulated time | `Value` counts down at the timer clock rate once `TimerEn` is set; disabling holds the value. Compare computing the value on read with updating it on every tick | 2.2.2; 2.2.4; 2.2.6 (free-running, 32-bit only); 2.2.8; 3.2.3 (`TimerEn`) | `snapshots/lesson-01-end.dml` | After N timer clock cycles `Value` dropped by N; no change while disabled; resumes from the held value; wraps from 0 to `0xFFFFFFFF` | Planned |
+| 1 | Reading a specification | Read the register map; add timer 1's `Load` and `Value` registers with their reset values. Writing `Load` sets `Value` at once; `Value` is read-only | Preface "Register fields"; 1.1–1.3; 2.1; 2.2.3; 3.1 (Table 3-1); 3.2.1; 3.2.2 | `snapshots/lesson-00-start.dml` | Reset values (`Load` = 0, `Value` = `0xFFFFFFFF`); `Load` reads back what was written; `Value` equals `Load` after a write; writes to `Value` change nothing | Done: [chapter](lessons/lesson-01-reading-a-specification.md), `test/s-timer1-registers.py` |
+| 2 | Counting in simulated time | `Value` counts down at the timer clock rate once `TimerEn` is set; disabling holds the value. Compare computing the value on read with updating it on every tick | 2.2.2; 2.2.4; 2.2.6 (free-running, 32-bit only); 2.2.8; 3.2.3 (`TimerEn`) | `snapshots/lesson-01-end.dml` | After N timer clock cycles `Value` dropped by N; no change while disabled; resumes from the held value; wraps from 0 to `0xFFFFFFFF` | [Prompt ready](prompts/lesson-02-start.md) |
 | 3 | Control and modes | All of `TimerXControl`: reset value `0x20`; free-running, periodic, and one-shot; 16- and 32-bit; prescale 1, 16, 256. Meet the manual's `TimerMode` contradiction | 2.2.5; 2.2.6; 2.2.8 (Table 2-1); 3.2.2 note; 3.2.3 (Table 3-2) | `snapshots/lesson-02-end.dml` | Control resets to `0x20`; periodic reloads from `Load`; one-shot halts at 0; 16-bit wraps to `0xFFFF` and keeps the high half; prescale stretches the period by 16 and 256 | Planned |
 | 4 | Interrupts | Raw and masked status, `IntEnable`, clearing by any write to `IntClr`, and a level interrupt output `TIMINT1` connected to a receiver. `Load` = 0 interrupts at once | 2.2.7 (Figures 2-8, 2-9); 2.2.8 note; 3.2.4–3.2.6; A.2 | `snapshots/lesson-03-end.dml` | RIS sets when the count reaches 0; MIS = RIS AND `IntEnable`; the signal is raised and lowered with MIS; `IntClr` clears it; masking hides MIS but not RIS | Planned |
 | 5 | Reload semantics | `Load` restarts the count; `BGLoad` changes only the next period. Both read back the same value | 2.1; 2.2.6 (periodic); 3.2.1; 3.2.7 | `snapshots/lesson-04-end.dml` | `BGLoad` write leaves `Value` counting; the next reload uses it; reading `Load` after a `BGLoad` write returns it; `Load` then `BGLoad` before a tick | Planned |
@@ -82,5 +82,10 @@ Section numbers refer to ARM DDI 0271D.
 
 ## Known simplifications
 
-None yet. Each lesson adds the simplifications it makes here, and in the
-code and chapter.
+Each lesson adds the simplifications it makes here, and in the code and
+chapter.
+
+| Since | Simplification | Manual | Revisit |
+|---|---|---|---|
+| Lesson 1 | A `Load` write sets `Value` at once. Hardware also shows the new value at once, but loads the internal counter only at the next enabled `TIMCLK` edge; the model has no counter yet | DDI 0271D §3.2.1, §3.2.2 | Lesson 2 |
+| Lesson 1 | Accesses narrower than 32 bits are not rejected: Simics's default bank handling reads or merges the bytes and logs only at level 4. The manual allows word accesses only | Preface "Register fields"; Table A-1 | Lesson 7 |
