@@ -132,6 +132,9 @@ method timer1_current_value() -> (uint64) {
     if (regs.Timer1Control.TimerMode.val == 1
         && regs.Timer1Control.OneShot.val == 0) {
         local uint64 first = base & mask;
+        // A zero held on entry waits for the next tick to reload.
+        if (first == 0)
+            first = 1;
         if (ticks < first)
             return base - ticks;
 

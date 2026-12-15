@@ -61,3 +61,20 @@ stest.expect_equal(val.read(), 0x12340000, 'Zero low half preserves the loaded h
 load.write(0)
 simics.SIM_continue(5)
 stest.expect_equal(val.read(), 0, 'Zero Load holds zero')
+
+# Enter periodic mode with a zero held from free-running mode.
+control.write(periodic16)
+free32 = periodic32 & ~TIMER_MODE
+control.write(free32)
+load.write(3)
+control.write(free32 | TIMER_EN)
+simics.SIM_continue(3)
+control.write(free32)
+stest.expect_equal(val.read(), 0, 'Free-running count held at zero')
+control.write(periodic32)
+control.write(periodic32 | TIMER_EN)
+stest.expect_equal(val.read(), 0, 'Enabling periodic mode consumes no tick')
+simics.SIM_continue(1)
+stest.expect_equal(val.read(), 3, 'Held zero reloads on the next tick')
+simics.SIM_continue(1)
+stest.expect_equal(val.read(), 2, 'Counting resumes after the reload')
