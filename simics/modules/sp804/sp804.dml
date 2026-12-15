@@ -1,11 +1,11 @@
 // © 2026 gcondura. MIT licence; see LICENSE at the repository root.
 //
-// End of lesson 3: an Arm SP804 dual timer (ARM DDI 0271D) device with
-// timer 1's Load, Value and Control registers (Table 3-1, §§3.2.1–3.2.3).
+// Lesson 4: an Arm SP804 dual timer (ARM DDI 0271D) device with
+// timer 1's counting and interrupt registers (Table 3-1, §§3.2.1–3.2.6).
 // Timer 1 supports free-running, periodic and one-shot modes (§2.2.6).
 // TimerSize selects 16-bit counting at reset or 32-bit counting when set.
 // TimerPre divides the effective clock by 1, 16 or 256 (§2.2.5).
-// IntEnable is stored but has no effect until lesson 4.
+// IntEnable masks the raw status. Timer expiration is not connected yet.
 
 dml 1.4;
 
@@ -17,7 +17,7 @@ import "simics/model-iface/cycle.dml";
 param desc = "Arm SP804 dual timer (learning model)";
 param documentation = "A model of the Arm Dual-Timer Module (SP804),"
     + " built step by step from ARM DDI 0271D. This version has"
-    + " timer 1's Load, Value and Control registers. It supports 16-bit"
+    + " timer 1's counting and interrupt registers. It supports 16-bit"
     + " and 32-bit counting in free-running, periodic and one-shot modes.";
 
 bank regs {
@@ -75,6 +75,25 @@ bank regs {
                 log spec_viol: "TimerPre = 11 is undefined; using divide by 256";
             if (!was_enabled && enable)
                 base_cycles = SIM_cycle_count(dev.obj);
+        }
+    }
+
+    // §3.2.4: any write clears the interrupt, regardless of data.
+    register Timer1IntClr size 4 @ 0x0C is (write_only, write) {
+        method write(uint64 value) {
+            regs.Timer1RIS.val = 0;
+        }
+    }
+
+    // §3.2.5, Table 3-3: bit 0 holds the raw interrupt status.
+    register Timer1RIS size 4 @ 0x10 is read_only {
+        param init_val = 0;
+    }
+
+    // §3.2.6: apply the current interrupt mask on every read.
+    register Timer1MIS size 4 @ 0x14 is (read_only, read) {
+        method read() -> (uint64) {
+            return regs.Timer1RIS.val & regs.Timer1Control.IntEnable.val;
         }
     }
 }
