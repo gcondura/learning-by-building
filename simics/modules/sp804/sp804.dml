@@ -198,7 +198,7 @@ template timer_control is (register, write) {
         }
         default(value);
         if (this.TimerPre.val == 3)
-            log spec_viol: "TimerPre = 11 is undefined; using divide by 256";
+            log spec_viol: "%s: TimerPre = 11 is undefined; using divide by 256", this.name;
         if (!was_enabled && enable)
             counter.origin_cycle = SIM_cycle_count(dev.obj);
         counter.update_irq();

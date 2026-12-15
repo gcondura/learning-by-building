@@ -27,3 +27,7 @@ load.write(100)
 stest.expect_equal(load.read(), 100, 'Timer2Load readback')
 stest.expect_equal(value.read(), 100, 'Timer2Value immediately after Load')
 stest.expect_equal(bgload.read(), 100, 'Timer2BGLoad reads Timer2Load')
+
+# Table 3-2: the undefined prescale encoding names the timer's register.
+with stest.expect_log_mgr(obj=bank, log_type='spec-viol', regex='Timer2Control'):
+    control.write(0x20 | (3 << 2))
