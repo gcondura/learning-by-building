@@ -36,3 +36,14 @@ stest.expect_equal(val.read(), 70, 'Value held after clearing TimerEn')
 control.write(reset_control | TIMER_EN)
 simics.SIM_continue(10)
 stest.expect_equal(val.read(), 60, 'Value resumed from the held count')
+
+# A Load write while enabled starts a fresh counting interval.
+load.write(100)
+simics.SIM_continue(10)
+stest.expect_equal(val.read(), 90, 'Value after reloading while enabled')
+
+control.write(reset_control)
+load.write(10)
+control.write(reset_control | TIMER_EN)
+simics.SIM_continue(11)
+stest.expect_equal(val.read(), 0xFFFFFFFF, '32-bit wrap one tick after zero')
