@@ -1,7 +1,7 @@
 // © 2026 gcondura. MIT licence; see LICENSE at the repository root.
 //
-// End of lesson 1: an Arm SP804 dual timer (ARM DDI 0271D) device with
-// timer 1's Load and Value registers (Table 3-1, sections 3.2.1 and 3.2.2).
+// Lesson 2: an Arm SP804 dual timer (ARM DDI 0271D) device with
+// timer 1's Load, Value and Control registers (Table 3-1, §§3.2.1–3.2.3).
 // Nothing counts yet: Value changes only when Load is written.
 
 dml 1.4;
@@ -13,7 +13,7 @@ import "utility.dml";
 param desc = "Arm SP804 dual timer (learning model)";
 param documentation = "A model of the Arm Dual-Timer Module (SP804),"
     + " built step by step from ARM DDI 0271D. This version has"
-    + " timer 1's Load and Value registers; nothing counts yet.";
+    + " timer 1's Load, Value and Control registers. Counting is still pending.";
 
 bank regs {
     // Simplification (ARM DDI 0271D, §3.2.1 and §3.2.2):
@@ -29,7 +29,19 @@ bank regs {
         }
     }
 
+    // Lesson 2 design (§2.2.6): compute Value on read and on disable.
+    // Count TIMCLK edges from a fixed clock origin, even across restarts:
+    // ticks = floor(now * f) - floor(base * f), with times in seconds
+    // and f in Hz. On re-enable, keep the held value and reset base time
+    // so the next clock edge counts even if only part of a cycle passes.
+    // Simplification: accept SIM_time's double precision loss on long runs.
     register Timer1Value size 4 @ 0x04 is read_only {
         param init_val = 0xFFFFFFFF;
+    }
+
+    // ARM DDI 0271D, Tables 3-1 and 3-2. Store the full word for now.
+    // Only TimerEn (bit 7) will affect counting in lesson 2.
+    register Timer1Control size 4 @ 0x08 {
+        param init_val = 0x20;
     }
 }
