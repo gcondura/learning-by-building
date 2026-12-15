@@ -66,8 +66,9 @@ free-running and 1 is periodic. The paragraphs "Free-running mode" and
 "Periodic mode" in §2.2.6 say the opposite. Three observations support
 the choice to follow Table 3-2.
 
-1. The reset summary in §2.2.6 says the timer resets in free-running mode,
-   and the reset value `0x20` (Table 3-1) has bit 6 clear.
+1. The reset summary in §2.2.6 explicitly pairs free-running mode with
+   `TimerMode = 0`. That conflicts with the free-running instructions
+   in the same section. The reset value `0x20` (Table 3-1) has bit 6 clear.
 2. In Linux v7.3, [`sp804_set_periodic()` in timer-sp804.c](https://github.com/torvalds/linux/blob/v7.3/drivers/clocksource/timer-sp804.c#L196-L205)
    selects periodic mode using [`TIMER_CTRL_PERIODIC` from timer-sp.h](https://github.com/torvalds/linux/blob/v7.3/drivers/clocksource/timer-sp.h#L26),
    which sets bit 6.
