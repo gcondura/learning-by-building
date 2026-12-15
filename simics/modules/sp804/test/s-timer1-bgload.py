@@ -35,7 +35,7 @@ stest.expect_equal(load.read(), 100, 'Load reflects the BGLoad write')
 stest.expect_equal(bgload.read(), 100, 'BGLoad reads back the new period')
 
 previous = 25
-for tick, expected in [(26, 4), (29, 1), (30, 100), (31, 99)]:
+for tick, expected in [(26, 4), (29, 1), (30, 100), (31, 99), (129, 1), (130, 100)]:
     simics.SIM_continue(tick - previous)
     stest.expect_equal(val.read(), expected, f'Periodic Value at tick {tick}')
     previous = tick
