@@ -51,11 +51,12 @@ lessons/lesson-04-interrupts.md):
 - Raw versus masked status, a level interrupt, clearing through IntClr:
   can explain.
 - connect, signal_connect and set_level: implemented from a sketch.
-- The zero-arrival event (inverse edge formula, ticks-to-zero table, no
-  event while RIS is set, reschedule after every state change): can
-  implement independently.
-- Events across snapshots and checkpoints: can explain; tested with a
-  snapshot.
+- Inverse edge formula and ticks-to-zero table: can derive
+  independently.
+- The zero-arrival event (no event while RIS is set, reschedule after
+  every state change): implemented and tested with design guidance;
+  fully independent design not yet shown.
+- Events across snapshots and checkpoints: can explain.
 - Predicting RIS, MIS and TIMINT1 timing: shown.
 
 Open questions carried over:

@@ -54,9 +54,12 @@ is timed from an enabled `TIMCLK` edge. Clearing is not: a write to
 `IntClr` deasserts the output immediately, in the bus clock domain,
 without waiting for a timer edge (§2.2.7, Figure 2-8).
 
-**When each mode interrupts** (§2.2.6), with `Load` = 5 and no prescale:
+**When each mode arrives at zero** (§2.2.6), with `Load` = 5 and no
+prescale. Each arrival sets RIS, but RIS changes from 0 to 1 only if
+software cleared it since the previous arrival; otherwise the arrival
+changes nothing. The scheduling in section 5 depends on that difference.
 
-| Mode | Ticks at which RIS sets |
+| Mode | Zero arrivals |
 |---|---|
 | Periodic | 5, 10, 15, … (the reload tick; lesson 3 shows the reload in place of 0) |
 | One-shot | 5 only; the count then stays at 0 |
@@ -368,7 +371,7 @@ Reading the manual (step 1, reasoned, then confirmed by the tests above):
 | Question | Prediction | Result |
 |---|---|---|
 | Count reaches 0 with `IntEnable` = 0 | RIS 1, MIS 0, `TIMINT1` low; setting `IntEnable` later raises at once | As predicted (masked case in the timing test) |
-| Ticks at which RIS sets, `Load` = 5 | Periodic 5, 10, 15; one-shot 5; 16-bit free-running 5, 65 541 | As predicted |
+| Zero arrivals, `Load` = 5 | Periodic 5, 10, 15; one-shot 5; 16-bit free-running 5, 65 541. RIS stays set until cleared | As predicted |
 | One-shot, `IntClr` at tick 7 | RIS stays 0: being at zero is not an arrival | As predicted |
 | `Load` = 0 | Immediately, also while disabled; "not the same as an expiration" | Kept the timing; the tutor argued from §3.2.1 that it is the same zero detection, reached by a write, and the learner adopted that |
 
@@ -532,11 +535,12 @@ simplifications knowingly differ from it.
 | `read_only`, `write_only` and a `write` override that stores nothing | Implemented from a sketch |
 | `connect`, `signal_connect` and `set_level`; why `signal.high` is saved | Implemented from a sketch; can explain, checked against the template source |
 | A Python receiver with `pyobj` | Used from a given snippet; extended it with timestamps and a shared fixture independently |
-| The zero-arrival event: the inverse edge formula, the ticks-to-zero table, no event while RIS is set | Can implement independently: derived the formulas and the invariant, then wrote the DML from pointers, not a sketch |
-| Rescheduling on every state change | Implemented and tested independently |
-| Events across snapshots and checkpoints | Can explain; tested with an in-memory snapshot |
+| The inverse edge formula and the ticks-to-zero table | Can derive independently |
+| The zero-arrival event | Implemented with design guidance: the tutor gave the scheduler pseudocode, raised the RIS optimization and listed the callers and their order; the learner wrote the DML |
+| Rescheduling on every state change | Implemented and tested with guidance |
+| Events across snapshots and checkpoints | Can explain |
 | Predicting RIS, MIS and `TIMINT1` timing in any mode | Shown: every prediction in steps 2 to 6 matched |
-| Asserting on simulator state (`clock.time_queue`) to catch invisible work | Implemented independently |
+| Asserting on simulator state (`clock.time_queue`) to catch invisible work | Can implement independently |
 | DML `after` statements | Encountered; read and set aside |
 
 ## 15. Next lesson
