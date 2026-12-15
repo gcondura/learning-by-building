@@ -1,6 +1,6 @@
 // © 2026 gcondura. MIT licence; see LICENSE at the repository root.
 //
-// End of lesson 5: an Arm SP804 dual timer (ARM DDI 0271D) device with
+// Lesson 6: an Arm SP804 dual timer (ARM DDI 0271D) device with
 // timer 1's counting, interrupt and background load registers (Table 3-1,
 // §§3.2.1–3.2.7).
 // Timer 1 supports free-running, periodic and one-shot modes (§2.2.6).
@@ -28,125 +28,29 @@ connect TIMINT1 is signal_connect {
     param documentation = "Timer 1 interrupt receiver.";
 }
 
+// Keep the register attributes on the bank with their hardware names.
+// DML 1.4 §§3.6.12 and 3.7: groups prefix attributes, templates share behavior.
 bank regs {
-    // Simplification (ARM DDI 0271D, §3.2.1 and §3.2.2):
-    // Update the software-visible Value immediately on a Load write.
-    // The model starts counting at the next divided tick. Hardware loads
-    // the count at the next enabled TIMCLK edge. The first decrement and
-    // interrupt can therefore occur about one enabled edge earlier in the
-    // model. The manual does not specify the exact difference.
-    register Timer1Load size 4 @ 0x00 is write {
-        param init_val = 0x00000000;
-
-        method write(uint64 value) {
-            default(value);
-            regs.Timer1Value.val = value;
-            if (timer1_enabled())
-                base_cycles = SIM_cycle_count(dev.obj);
-            // §§2.2.8 and 3.2.1: interpret an active count of zero on
-            // Load as an immediate expiration, even while disabled.
-            if ((value & timer1_mask()) == 0) {
-                regs.Timer1RIS.val = 1;
-                timer1_update_irq();
-            }
-            timer1_schedule();
-        }
-    }
-
-    // Software reads the current count. The stored val stays at the
-    // last load, disable or re-base. Checkpoints need this stored base
-    // paired with base_cycles, so only register reads compute a live count.
-    register Timer1Value size 4 @ 0x04 is (read_only, read) {
-        param init_val = 0xFFFFFFFF;
-
-        method read() -> (uint64) {
-            return timer1_current_value();
-        }
-    }
-
-    // ARM DDI 0271D, Tables 3-1 and 3-2. Store the full word for now.
-    register Timer1Control size 4 @ 0x08 is write {
-        param init_val = 0x20;
-
-        field TimerEn   @ [7];
-        field TimerMode @ [6];
-        field IntEnable @ [5];
-        field TimerPre  @ [3:2];
-        field TimerSize @ [1];
-        field OneShot   @ [0];
-
-        method write(uint64 value) {
-            local bool was_enabled = timer1_enabled();
-            local bool enable = (value & TIMER_EN) != 0;
-
-            // §3.2.3 cautions against reconfiguration while running.
-            // Model choice: preserve elapsed ticks under the old settings.
-            local bool changed = ((this.val ^ value) & COUNT_SETTINGS) != 0;
-            if (was_enabled && (!enable || changed)) {
-                if (enable)
-                    log spec_viol: "Timer1Control counting settings changed while enabled";
-                timer1_rebase();
-            }
-            default(value);
-            if (this.TimerPre.val == 3)
-                log spec_viol: "TimerPre = 11 is undefined; using divide by 256";
-            if (!was_enabled && enable)
-                base_cycles = SIM_cycle_count(dev.obj);
-            timer1_update_irq();
-            timer1_schedule();
-        }
-    }
-
-    // §3.2.4: any write clears the interrupt, regardless of data.
-    register Timer1IntClr size 4 @ 0x0C is (write_only, write) {
-        method write(uint64 value) {
-            regs.Timer1RIS.val = 0;
-            timer1_update_irq();
-            timer1_schedule();
-        }
-    }
-
-    // §3.2.5, Table 3-3: bit 0 holds the raw interrupt status.
-    register Timer1RIS size 4 @ 0x10 is read_only {
-        param init_val = 0;
-    }
-
-    // §3.2.6: apply the current interrupt mask on every read.
-    register Timer1MIS size 4 @ 0x14 is (read_only, read) {
-        method read() -> (uint64) {
-            return timer1_masked();
-        }
-    }
-
-    // §3.2.7: a second way to write Timer1Load. Reads return Load's value
-    // (§3.2.1), so BGLoad stores nothing of its own and has no attribute.
-    register Timer1BGLoad size 4 @ 0x18 is (read, write, get) {
-        param configuration = "none";
-
-        method get() -> (uint64) {
-            return regs.Timer1Load.val;
-        }
-
-        // §2.2.6: the running countdown continues; only later reloads use
-        // the new value. Re-base first so past periods keep the old one.
-        // Model choice (§§2.2.6, 3.2.1): only a direct Load write of zero
-        // raises immediately. BGLoad zero takes effect at the next reload.
-        method write(uint64 value) {
-            if (timer1_enabled())
-                timer1_rebase();
-            regs.Timer1Load.val = value;
-            timer1_schedule();
-        }
-    }
+    register Timer1Load size 4 @ 0x00 is timer_load { param counter = timer1; }
+    register Timer1Value size 4 @ 0x04 is timer_value { param counter = timer1; }
+    register Timer1Control size 4 @ 0x08 is timer_control { param counter = timer1; }
+    register Timer1IntClr size 4 @ 0x0C is timer_intclr { param counter = timer1; }
+    register Timer1RIS size 4 @ 0x10 is timer_ris;
+    register Timer1MIS size 4 @ 0x14 is timer_mis { param counter = timer1; }
+    register Timer1BGLoad size 4 @ 0x18 is timer_bgload { param counter = timer1; }
 }
 
-// §3.2.6: MIS and TIMINT1 use the same masked status.
-method timer1_masked() -> (uint1) {
-    return regs.Timer1RIS.val & regs.Timer1Control.IntEnable.val;
-}
+saved cycles_t base_cycles;
+event timer1_zero is timer_expiration { param counter = timer1; }
 
-method timer1_update_irq() {
-    TIMINT1.set_level(timer1_masked());
+group timer1 is timer_counter {
+    param load_reg = regs.Timer1Load;
+    param value_reg = regs.Timer1Value;
+    param control_reg = regs.Timer1Control;
+    param raw_reg = regs.Timer1RIS;
+    param irq = TIMINT1;
+    param origin_cycle = dev.base_cycles;
+    param expiry = timer1_zero;
 }
 
 param TIMER_EN = 1 << 7;
@@ -161,44 +65,14 @@ attribute timclk_frequency is uint64_attr {
     method set(attr_value_t value) throws {
         // Checkpoints restore both the saved base and the posted event.
         local bool changing = SIM_object_is_configured(dev.obj)
-            && !SIM_is_restoring_state(dev.obj) && timer1_enabled()
+            && !SIM_is_restoring_state(dev.obj) && timer1.enabled()
             && SIM_attr_is_uint64(value) && SIM_attr_integer(value) != this.val;
         if (changing)
-            timer1_rebase();
+            timer1.rebase();
         default(value);
         if (changing)
-            timer1_schedule();
+            timer1.schedule();
     }
-}
-
-saved cycles_t base_cycles;
-
-// §2.2.7: reaching zero latches raw status even when masked.
-event timer1_zero is simple_cycle_event {
-    method event() {
-        regs.Timer1RIS.val = 1;
-        timer1_update_irq();
-        timer1_schedule();
-    }
-}
-
-method timer1_rebase() {
-    regs.Timer1Value.val = timer1_current_value();
-    base_cycles = SIM_cycle_count(dev.obj);
-}
-
-method timer1_enabled() -> (bool) {
-    return regs.Timer1Control.TimerEn.val == 1;
-}
-
-method timer1_divisor() -> (uint64) {
-    // Table 3-2: use 256 also for the undefined encoding logged on write.
-    local uint64 pre = regs.Timer1Control.TimerPre.val;
-    if (pre == 0)
-        return 1;
-    if (pre == 1)
-        return 16;
-    return 256;
 }
 
 method queue_hz() -> (uint64) {
@@ -229,88 +103,252 @@ method timclk_cycle_of_edge(uint64 n) -> (cycles_t) {
     return (n / f) * hz + product / f + (product % f != 0 ? 1 : 0);
 }
 
-method timer1_mask() -> (uint64) {
-    return regs.Timer1Control.TimerSize.val == 1 ? 0xFFFFFFFF : 0xFFFF;
+// Simplification (ARM DDI 0271D, §3.2.1 and §3.2.2):
+// Update the software-visible Value immediately on a Load write.
+// The model starts counting at the next divided tick. Hardware loads
+// the count at the next enabled TIMCLK edge. The first decrement and
+// interrupt can therefore occur about one enabled edge earlier in the
+// model. The manual does not specify the exact difference.
+template timer_load is (register, write) {
+    param counter;
+    param init_val = 0x00000000;
+
+    method write(uint64 value) {
+        default(value);
+        counter.value_reg.val = value;
+        if (counter.enabled())
+            counter.origin_cycle = SIM_cycle_count(dev.obj);
+        // §§2.2.8 and 3.2.1: interpret an active count of zero on
+        // Load as an immediate expiration, even while disabled.
+        if ((value & counter.mask()) == 0) {
+            counter.raw_reg.val = 1;
+            counter.update_irq();
+        }
+        counter.schedule();
+    }
 }
 
-// Every future arrival takes at least one tick. Zero means no arrival.
-method timer1_ticks_to_zero(uint64 v) -> (uint64) {
-    local uint64 mask = timer1_mask();
-    local uint64 low = v & mask;
-    if (low != 0 || regs.Timer1Control.OneShot.val == 1)
-        return low;
-    if (regs.Timer1Control.TimerMode.val == 0)
-        return mask + 1;
+// Software reads the current count. The stored val stays at the
+// last load, disable or re-base. Checkpoints need this stored base
+// paired with counter.origin_cycle, so only register reads compute a live count.
+template timer_value is (register, read_only, read) {
+    param counter;
+    param init_val = 0xFFFFFFFF;
 
-    // Held zero reloads on the next tick, then counts down. Exception
-    // (§2.2.8 interpretation): reloading zero itself counts as an arrival.
-    return 1 + (regs.Timer1Load.val & mask);
+    method read() -> (uint64) {
+        return counter.current_value();
+    }
 }
 
-method timer1_schedule() {
-    // Model convenience for register-only tests: a disabled timer may
-    // have no Simics clock. This guard has no hardware counterpart.
-    if (!SIM_object_clock(dev.obj))
-        return;
-    timer1_zero.remove();
-    if (!timer1_enabled() || regs.Timer1RIS.val != 0 || timclk_frequency.val == 0)
-        return;
+// ARM DDI 0271D, Tables 3-1 and 3-2. Store the full word for now.
+template timer_control is (register, write) {
+    param counter;
+    param init_val = 0x20;
 
-    local uint64 ticks = timer1_ticks_to_zero(timer1_current_value());
-    if (ticks == 0)
-        return;
-    local cycles_t now = SIM_cycle_count(dev.obj);
-    local uint64 divisor = timer1_divisor();
-    local uint64 current = timclk_edges(now) / divisor;
-    // The next divided tick is strictly after now, even for fast TIMCLK.
-    timer1_zero.post(timclk_cycle_of_edge((current + ticks) * divisor) - now);
+    field TimerEn   @ [7];
+    field TimerMode @ [6];
+    field IntEnable @ [5];
+    field TimerPre  @ [3:2];
+    field TimerSize @ [1];
+    field OneShot   @ [0];
+
+    method write(uint64 value) {
+        local bool was_enabled = counter.enabled();
+        local bool enable = (value & TIMER_EN) != 0;
+
+        // §3.2.3 cautions against reconfiguration while running.
+        // Model choice: preserve elapsed ticks under the old settings.
+        local bool changed = ((this.val ^ value) & COUNT_SETTINGS) != 0;
+        if (was_enabled && (!enable || changed)) {
+            if (enable)
+                log spec_viol: "%s counting settings changed while enabled", this.name;
+            counter.rebase();
+        }
+        default(value);
+        if (this.TimerPre.val == 3)
+            log spec_viol: "TimerPre = 11 is undefined; using divide by 256";
+        if (!was_enabled && enable)
+            counter.origin_cycle = SIM_cycle_count(dev.obj);
+        counter.update_irq();
+        counter.schedule();
+    }
 }
 
-method timer1_current_value() -> (uint64) {
-    if (!timer1_enabled())
-        return regs.Timer1Value.val;
+// §3.2.4: any write clears the interrupt, regardless of data.
+template timer_intclr is (register, write_only, write) {
+    param counter;
+    method write(uint64 value) {
+        counter.raw_reg.val = 0;
+        counter.update_irq();
+        counter.schedule();
+    }
+}
 
-    // Compute Value on read and on disable (§2.2.6). Section 2.2.5
-    // leaves prescaler restart timing unspecified. Divide each absolute
-    // edge count separately so enables and Load writes keep the same
-    // divided tick boundaries. Integer arithmetic avoids rounding an
-    // exact boundary down to the preceding tick.
-    local uint64 divisor = timer1_divisor();
-    local cycles_t now = SIM_cycle_count(dev.obj);
-    local uint64 ticks = timclk_edges(now) / divisor
-        - timclk_edges(base_cycles) / divisor;
-    local uint64 base = regs.Timer1Value.val;
-    local uint64 mask = timer1_mask();
+// §3.2.5, Table 3-3: bit 0 holds the raw interrupt status.
+template timer_ris is (register, read_only) {
+    param init_val = 0;
+}
 
-    // OneShot overrides TimerMode (§2.2.6). Hold the active bits at zero
-    // without clearing TimerEn. A Load write starts a new countdown.
-    if (regs.Timer1Control.OneShot.val == 1) {
-        if (ticks >= (base & mask))
-            return base & ~mask;
-        return base - ticks;
+// §3.2.6: apply the current interrupt mask on every read.
+template timer_mis is (register, read_only, read) {
+    param counter;
+    method read() -> (uint64) {
+        return counter.masked();
+    }
+}
+
+// §3.2.7: a second way to write Load. Reads return Load's value
+// (§3.2.1), so BGLoad stores nothing of its own and has no attribute.
+template timer_bgload is (register, read, write, get) {
+    param counter;
+    param configuration = "none";
+
+    method get() -> (uint64) {
+        return counter.load_reg.val;
     }
 
-    // Follow Table 3-2 for TimerMode. Table 2-1 gives a period of Load
-    // ticks, so we expose the reload on the tick that reaches zero.
-    if (regs.Timer1Control.TimerMode.val == 1) {
-        local uint64 first = base & mask;
-        // A zero held on entry waits for the next tick to reload.
-        if (first == 0)
-            first = 1;
-        if (ticks < first)
+    // §2.2.6: the running countdown continues; only later reloads use
+    // the new value. Re-base first so past periods keep the old one.
+    // Model choice (§§2.2.6, 3.2.1): only a direct Load write of zero
+    // raises immediately. BGLoad zero takes effect at the next reload.
+    method write(uint64 value) {
+        if (counter.enabled())
+            counter.rebase();
+        counter.load_reg.val = value;
+        counter.schedule();
+    }
+}
+
+// §2.2.7: reaching zero latches raw status even when masked.
+template timer_expiration is simple_cycle_event {
+    param counter;
+    method event() {
+        counter.raw_reg.val = 1;
+        counter.update_irq();
+        counter.schedule();
+    }
+}
+
+template timer_counter {
+    param load_reg;
+    param value_reg;
+    param control_reg;
+    param raw_reg;
+    param irq;
+    param origin_cycle;
+    param expiry;
+
+    // §3.2.6: MIS and the interrupt output use the same masked status.
+    method masked() -> (uint1) {
+        return raw_reg.val & control_reg.IntEnable.val;
+    }
+
+    method update_irq() {
+        irq.set_level(masked());
+    }
+
+    method rebase() {
+        value_reg.val = current_value();
+        origin_cycle = SIM_cycle_count(dev.obj);
+    }
+
+    method enabled() -> (bool) {
+        return control_reg.TimerEn.val == 1;
+    }
+
+    method divisor() -> (uint64) {
+        // Table 3-2: use 256 also for the undefined encoding logged on write.
+        local uint64 pre = control_reg.TimerPre.val;
+        if (pre == 0)
+            return 1;
+        if (pre == 1)
+            return 16;
+        return 256;
+    }
+
+    method mask() -> (uint64) {
+        return control_reg.TimerSize.val == 1 ? 0xFFFFFFFF : 0xFFFF;
+    }
+
+    // Every future arrival takes at least one tick. Zero means no arrival.
+    method ticks_to_zero(uint64 v) -> (uint64) {
+        local uint64 mask = mask();
+        local uint64 low = v & mask;
+        if (low != 0 || control_reg.OneShot.val == 1)
+            return low;
+        if (control_reg.TimerMode.val == 0)
+            return mask + 1;
+
+        // Held zero reloads on the next tick, then counts down. Exception
+        // (§2.2.8 interpretation): reloading zero itself counts as an arrival.
+        return 1 + (load_reg.val & mask);
+    }
+
+    method schedule() {
+        // Model convenience for register-only tests: a disabled timer may
+        // have no Simics clock. This guard has no hardware counterpart.
+        if (!SIM_object_clock(dev.obj))
+            return;
+        expiry.remove();
+        if (!enabled() || raw_reg.val != 0 || timclk_frequency.val == 0)
+            return;
+
+        local uint64 ticks = ticks_to_zero(current_value());
+        if (ticks == 0)
+            return;
+        local cycles_t now = SIM_cycle_count(dev.obj);
+        local uint64 divisor = divisor();
+        local uint64 current = timclk_edges(now) / divisor;
+        // The next divided tick is strictly after now, even for fast TIMCLK.
+        expiry.post(timclk_cycle_of_edge((current + ticks) * divisor) - now);
+    }
+
+    method current_value() -> (uint64) {
+        if (!enabled())
+            return value_reg.val;
+
+        // Compute Value on read and on disable (§2.2.6). Section 2.2.5
+        // leaves prescaler restart timing unspecified. Divide each absolute
+        // edge count separately so enables and Load writes keep the same
+        // divided tick boundaries. Integer arithmetic avoids rounding an
+        // exact boundary down to the preceding tick.
+        local uint64 divisor = divisor();
+        local cycles_t now = SIM_cycle_count(dev.obj);
+        local uint64 ticks = timclk_edges(now) / divisor
+            - timclk_edges(origin_cycle) / divisor;
+        local uint64 base = value_reg.val;
+        local uint64 mask = mask();
+
+        // OneShot overrides TimerMode (§2.2.6). Hold the active bits at zero
+        // without clearing TimerEn. A Load write starts a new countdown.
+        if (control_reg.OneShot.val == 1) {
+            if (ticks >= (base & mask))
+                return base & ~mask;
             return base - ticks;
+        }
 
-        // After a resume, only the first countdown uses the held count.
-        // Interpretation A (§3.2.2) also copies all 32 bits on reload.
-        local uint64 reload = regs.Timer1Load.val;
-        local uint64 period = reload & mask;
-        // Model choice: hold a zero active count and avoid modulo by zero.
-        if (period == 0)
-            return reload;
-        return reload - ((ticks - first) % period);
+        // Follow Table 3-2 for TimerMode. Table 2-1 gives a period of Load
+        // ticks, so we expose the reload on the tick that reaches zero.
+        if (control_reg.TimerMode.val == 1) {
+            local uint64 first = base & mask;
+            // A zero held on entry waits for the next tick to reload.
+            if (first == 0)
+                first = 1;
+            if (ticks < first)
+                return base - ticks;
+
+            // After a resume, only the first countdown uses the held count.
+            // Interpretation A (§3.2.2) also copies all 32 bits on reload.
+            local uint64 reload = load_reg.val;
+            local uint64 period = reload & mask;
+            // Model choice: hold a zero active count and avoid modulo by zero.
+            if (period == 0)
+                return reload;
+            return reload - ((ticks - first) % period);
+        }
+
+        // Interpretation of §3.2.2: Load supplies all 32 bits even in
+        // 16-bit mode. Only the low half counts and wraps (§2.2.6).
+        return (base & ~mask) | ((base - ticks) & mask);
     }
-
-    // Interpretation of §3.2.2: Load supplies all 32 bits even in
-    // 16-bit mode. Only the low half counts and wraps (§2.2.6).
-    return (base & ~mask) | ((base - ticks) & mask);
 }
