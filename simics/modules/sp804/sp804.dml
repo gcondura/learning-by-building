@@ -127,6 +127,8 @@ bank regs {
 
         // §2.2.6: the running countdown continues; only later reloads use
         // the new value. Re-base first so past periods keep the old one.
+        // Model choice (§§2.2.6, 3.2.1): only a direct Load write of zero
+        // raises immediately. BGLoad zero takes effect at the next reload.
         method write(uint64 value) {
             if (timer1_enabled())
                 timer1_rebase();
