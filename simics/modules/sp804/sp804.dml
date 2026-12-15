@@ -1,8 +1,9 @@
 // © 2026 gcondura. MIT licence; see LICENSE at the repository root.
 //
-// An Arm SP804 dual timer (ARM DDI 0271D) device with
+// End of lesson 7: an Arm SP804 dual timer (ARM DDI 0271D) device with
 // both timers' counting, interrupt and background load registers (Table 3-1,
-// §§3.2.1–3.2.7).
+// §§3.2.1–3.2.7), the identification registers (§§3.2.8–3.2.9) and the
+// integration test registers (§4.3). Only word accesses reach registers.
 // Each timer supports free-running, periodic and one-shot modes (§2.2.6).
 // TimerSize selects 16-bit counting at reset or 32-bit counting when set.
 // TimerPre divides the effective clock by 1, 16 or 256 (§2.2.5).
@@ -61,6 +62,8 @@ bank regs {
 
     // Model choice: Table A-1 has no error response, so complete the access.
     // Reads return 0 and writes are ignored (Preface: results unpredictable).
+    // Inquiry (debugger) accesses keep the DML defaults: reserved reads throw
+    // through unmapped_get, while narrow inquiry reads still return bytes.
     method unmapped_read(uint64 offset, uint64 bits, void *aux)
         -> (uint64) throws {
         log spec_viol, 1, Register_Read:
@@ -91,7 +94,8 @@ bank regs {
     register Timer2BGLoad size 4 @ 0x38 is timer_bgload { param counter = timer2; }
 
     // ARM DDI 0271D §4.3, Tables 4-1 and 4-2. Store only implemented
-    // bits. Model choice: reserved TimerITCR bits read as zero.
+    // bits. Model choice: reserved TimerITCR bits read as zero, and
+    // TimerITOP reads return 0 with a spec-viol log (write_only).
     register TimerITCR size 4 @ 0xF00 is write {
         param init_val = 0;
         method write(uint64 value) {
