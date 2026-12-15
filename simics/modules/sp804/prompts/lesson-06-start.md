@@ -43,21 +43,25 @@ Start from:
   orders), s-timer1-bgload-interrupt.py (raise cycles after BGLoad,
   including a held zero) and s-timer1-bgload-zero.py (BGLoad = 0 does
   not interrupt at once). test/interrupt_fixture.py is a shared helper
-  with a recording receiver and handles for every timer 1 register.
+  with a recording receiver and handles for the registers used by
+  interrupt tests.
 
 Already established in earlier lessons
 (lessons/lesson-01-reading-a-specification.md to
 lessons/lesson-05-reload-semantics.md):
-- Compute on read, exact edge counting from integer cycles, re-basing on
-  live changes: can implement independently.
+- Can independently implement the periodic and one-shot counting
+  formulas used when reading Value (lesson 3).
+- Can explain exact edge counting from integer cycles and how to
+  re-base a running counter (lessons 3 and 5).
 - The zero-arrival event and rescheduling after every state change:
   implemented with guidance in lesson 4; can explain, including when a
   change moves the next arrival (lesson 5).
 - Raw versus masked status, a level interrupt, clearing through IntClr:
   can explain.
 - connect, signal_connect and set_level: implemented from a sketch.
-- Predicting Value, RIS and the next raise after any mix of Load and
-  BGLoad writes: can explain, shown through predictions.
+- Can predict Value for both write orders tested in lesson 5 and
+  explain RIS and the next raise for the BGLoad interrupt scenarios
+  tested there.
 - configuration = "none" and get() for a register without its own state:
   implemented from a sketch; can explain.
 - Writing tests from a scenario outline: can implement independently.
@@ -68,9 +72,10 @@ Open questions carried over:
   disabled.
 - BGLoad in free-running and one-shot modes, and BGLoad reloads in
   16-bit mode, are not tested.
-- Reuse will rename things: timer1_* methods, the event, the TIMINT1
-  connect, and register attributes such as regs_Timer1Load that the
-  tests and checkpoints use. Decide which names must stay stable.
+- Reusing timer 1's code may change names. Check which names existing
+  tests and checkpoints depend on, including the TIMINT1 connection,
+  the event and register attributes such as regs_Timer1Load. Decide
+  which names must stay stable.
 - timclk_frequency models the common TIMCLK (2.2.2). Each timer has its
   own clock enable, TIMCLKEN1 and TIMCLKEN2, which the model does not
   have; decide whether one attribute is still enough.
