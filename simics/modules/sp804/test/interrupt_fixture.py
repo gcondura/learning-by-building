@@ -9,7 +9,7 @@ import stest
 
 
 class signal_recorder(pyobj.ConfObject):
-    """Record when TIMINT1 changed on the shared test clock."""
+    """Record when the selected interrupt changed on the shared test clock."""
 
     def _initialize(self):
         super()._initialize()
@@ -31,21 +31,23 @@ RUNNING = ENABLE | PERIODIC | INT_ENABLE | SIZE32
 
 
 class Timer:
-    def __init__(self, name):
+    def __init__(self, name, timer=1):
+        base = 0x20 * (timer - 1)  # ARM DDI 0271D, Table 3-1
         dev = simics.pre_conf_object(name, 'sp804')
         rx = simics.pre_conf_object(name + '_rx', 'signal_recorder')
         dev.queue = clock
-        dev.TIMINT1 = rx
+        setattr(dev, 'TIMINT%d' % timer, rx)
         simics.SIM_add_configuration([dev, rx], None)
         self.dev = simics.SIM_get_object(name)
         self.calls = simics.SIM_get_object(name + '_rx').object_data.calls
         bank = self.dev.bank.regs
-        self.load = dev_util.Register_LE(bank, 0x00, size=4)
-        self.control = dev_util.Register_LE(bank, 0x08, size=4)
-        self.clear = dev_util.Register_LE(bank, 0x0C, size=4)
-        self.ris = dev_util.Register_LE(bank, 0x10, size=4)
-        self.mis = dev_util.Register_LE(bank, 0x14, size=4)
-        self.bgload = dev_util.Register_LE(bank, 0x18, size=4)
+        self.load = dev_util.Register_LE(bank, base + 0x00, size=4)
+        self.value = dev_util.Register_LE(bank, base + 0x04, size=4)
+        self.control = dev_util.Register_LE(bank, base + 0x08, size=4)
+        self.clear = dev_util.Register_LE(bank, base + 0x0C, size=4)
+        self.ris = dev_util.Register_LE(bank, base + 0x10, size=4)
+        self.mis = dev_util.Register_LE(bank, base + 0x14, size=4)
+        self.bgload = dev_util.Register_LE(bank, base + 0x18, size=4)
         self.control.write(RUNNING & ~ENABLE)
         self.load.write(5)
         self.control.write(RUNNING)
