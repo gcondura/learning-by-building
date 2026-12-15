@@ -47,6 +47,11 @@ method update_combined() {
 // Keep the register attributes on the bank with their hardware names.
 // DML 1.4 §§3.6.12 and 3.7: groups prefix attributes, templates share behavior.
 bank regs {
+    // ARM DDI 0271D Preface "Register fields" and Table A-1: word accesses
+    // only. DML 1.4 §4.13: other sizes reach unmapped_read/unmapped_write.
+    param partial = false;
+    param overlapping = false;
+
     register Timer1Load size 4 @ 0x00 is timer_load { param counter = timer1; }
     register Timer1Value size 4 @ 0x04 is timer_value { param counter = timer1; }
     register Timer1Control size 4 @ 0x08 is timer_control { param counter = timer1; }
