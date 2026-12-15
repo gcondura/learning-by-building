@@ -26,9 +26,13 @@ registers = [
 id_bytes = []
 for offset, name, expected in registers:
     # Read a full word. The manual leaves bits 31:8 undefined.
-    value = dev_util.Register_LE(bank, offset, size=4).read() & 0xFF
+    word = dev_util.Register_LE(bank, offset, size=4).read()
+    value = word & 0xFF
     stest.expect_equal(value, expected, name)
     id_bytes.append(value)
+
+    # Model choice only. ARM DDI 0271D does not guarantee these zeros.
+    stest.expect_equal(word >> 8, 0, f'{name} bits 31:8 (model choice)')
 
 stest.expect_equal(int.from_bytes(id_bytes[:4], 'little'), 0x00141804, 'Peripheral ID')
 stest.expect_equal(int.from_bytes(id_bytes[4:], 'little'), 0xB105F00D, 'PrimeCell ID')

@@ -62,6 +62,19 @@ bank regs {
     register Timer2RIS size 4 @ 0x30 is timer_ris;
     register Timer2MIS size 4 @ 0x34 is timer_mis { param counter = timer2; }
     register Timer2BGLoad size 4 @ 0x38 is timer_bgload { param counter = timer2; }
+
+    // ARM DDI 0271D §§3.2.8–3.2.9, Tables 3-6 to 3-13.
+    // Each hard-coded ID byte occupies a word. The model returns zero
+    // for bits 31:8, whose read value the manual leaves undefined.
+    register TimerPeriphID0 size 4 @ 0xFE0 is constant { param init_val = 0x04; }
+    register TimerPeriphID1 size 4 @ 0xFE4 is constant { param init_val = 0x18; }
+    register TimerPeriphID2 size 4 @ 0xFE8 is constant { param init_val = 0x14; }
+    register TimerPeriphID3 size 4 @ 0xFEC is constant { param init_val = 0x00; }
+
+    register TimerPCellID0 size 4 @ 0xFF0 is constant { param init_val = 0x0D; }
+    register TimerPCellID1 size 4 @ 0xFF4 is constant { param init_val = 0xF0; }
+    register TimerPCellID2 size 4 @ 0xFF8 is constant { param init_val = 0x05; }
+    register TimerPCellID3 size 4 @ 0xFFC is constant { param init_val = 0xB1; }
 }
 
 saved cycles_t base_cycles;
