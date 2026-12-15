@@ -29,11 +29,11 @@ that computes `Value` on read.
 
 ## 2. The hardware
 
-In periodic mode the counter counts down to zero, raises its interrupt,
-reloads from `TimerXLoad`, and starts again (DDI 0271D, §2.2.6, "Periodic
-mode"). `TimerXLoad` therefore holds two things at once: the value a
-direct write puts into the counter now, and the value every later reload
-uses.
+In periodic mode the counter counts down to zero, sets raw interrupt
+status (RIS), reloads from `TimerXLoad`, and starts again (DDI 0271D,
+§§2.2.6–2.2.8). Masked interrupt status (MIS) reflects RIS when interrupts
+are enabled and reads zero otherwise (§§3.2.5–3.2.6). A direct write sets
+both the starting count and the reload value. They can later differ.
 
 The SP804 gives software two addresses for that one value:
 
@@ -69,9 +69,9 @@ then reloads. The note in §3.2.1 says an interrupt is generated at once
 if `TimerXLoad` "is set to 0", and §3.2.1 also says a `BGLoad` write
 sets `TimerXLoad`. Section 5 records the choice.
 
-While reading §2.2.6 the learner noticed again that it selects periodic
-mode with `TimerMode` = 0, which contradicts Table 3-2. The model has
-followed Table 3-2 since lesson 3.
+The “Periodic mode” paragraph in §2.2.6 selects periodic mode with
+`TimerMode` = 0, which contradicts Table 3-2. The model has followed
+Table 3-2 since lesson 3.
 
 ## 3. New terms
 
@@ -97,12 +97,11 @@ The model stores a reference point (a count and the cycle it was valid
 at) and a reload value, and computes `Value` from them on every read. The
 reload value applies to *every* reload after the reference point.
 
-So a write that changes the reload value must first move the reference
-point to "now": compute the current count with the old reload value,
-store it as the new base, then change the reload value. A `Load` write
-moves the reference point and sets the count; a `BGLoad` write moves the
-reference point and keeps the count. After either, the zero-arrival event
-is posted again from the new state.
+A `Load` write starts a new countdown. For a running timer, a `BGLoad`
+write first computes the current count using the old reload value and
+saves it with the current cycle. Only then does it change the reload
+value. After either write, the model rechecks the schedule. While RIS
+is set, no further zero-arrival event is needed.
 
 ## 5. Modeling decisions
 
@@ -118,16 +117,22 @@ prescale 1, `Load` = 10, 25 ticks after enabling:
 | After storing 100, no re-base | 100 − ((25 − 10) mod 100) | 85 |
 
 The new period is applied backwards to reloads that already happened.
-The posted event would still fire at tick 30, where `Value` would then
-read 80, and the next event would be posted from that wrong 80. With a
-re-base at tick 25 the base becomes 5 at tick 25, and the periodic branch
-of `timer1_current_value` gives 100 at tick 30 and every 100 ticks after.
+With a re-base, the reference count becomes 5 at tick 25. The periodic
+branch of `timer1_current_value` gives 100 at tick 30 and every 100 ticks
+after that.
+
+The interrupt prediction assumes software cleared RIS after ticks 10
+and 20. If the write only changed storage, the event already scheduled
+for tick 30 would fire while `Value` read 80. Clearing RIS at tick 30
+would then schedule tick 110 instead of 130. The actual value test
+leaves RIS set from tick 10, so it checks the count without a queued
+event at tick 30. Step 5 tests interrupt timing separately.
 
 ### Why `BGLoad` must reschedule
 
-In the run above the next zero arrival is still five ticks away, so the
-posted event happens to stay correct. It does not in one case, found by
-the learner: a periodic timer holding a zero count reloads on the next
+With five ticks remaining, changing the period preserves the next
+deadline. There is an exception when the active count is zero. In the
+model, a periodic timer holding a zero count reloads on the next
 tick, so `timer1_ticks_to_zero` returns `1 + Load` (lesson 4). A `BGLoad`
 write then moves the next arrival. The write calls `timer1_schedule()`
 anyway, following the lesson 4 rule to reschedule after every state
@@ -153,13 +158,13 @@ value.
 
 ### Reverse order: last write wins (interpretation)
 
-The learner raised this case. §3.2.1 does not say in which order the two
-writes come. Read as order-free, `BGLoad` = 20 then `Load` = 10 would
+§3.2.1 leaves the write order unstated. Under an order-free reading,
+`BGLoad` = 20 then `Load` = 10 would
 count from 10 and reload 20; the model counts from 10 and reloads 10.
 
-The order-free reading needs a separate `BGLoad` store and a flag that
-remembers a `BGLoad` write since the last edge, neither of which the
-manual describes. §3.2.7 describes one stored value with two write paths,
+An order-free implementation would need to remember a prior `BGLoad`
+write until the next enabled edge. The manual leaves the implementation
+open. §3.2.7 describes one stored value with two write paths,
 and the §3.2.1 outcome follows from that if `BGLoad` is written last. The
 model keeps the shared value: the last write wins, and a `Load` write
 also loads the count. This was not checked against hardware or another
@@ -176,11 +181,12 @@ arrives at zero on every tick (the lesson 4 interpretation).
 
 ### One value, no second copy
 
-Every DML register gets a checkpointed attribute and its own `val`
-(DML §3.6.7.3). A `BGLoad` register built the usual way would hold a
-second copy of the reload value that could drift from `Load`. The model
-gives `BGLoad` no attribute and reads its value from `Timer1Load.val`, so
-`Load`'s attribute alone carries the value through checkpoints.
+By default, a DML register has a checkpointed attribute (DML §3.6.7.3).
+Here `get()` returns `Timer1Load.val`, so even if the attribute were
+present, reading it would return the shared value. An attribute write
+would use the default setter and update the unused `BGLoad.val`.
+Suppressing the attribute leaves only `Load` responsible for saving and
+restoring the reload value.
 
 ### Alternatives considered
 
@@ -193,8 +199,8 @@ gives `BGLoad` no attribute and reads its value from `Timer1Load.val`, so
 
 ## 6. The DML
 
-No new statements or declarations; three parameters and templates from
-the register library are new to this project.
+The new register combines a configuration parameter with three register
+templates. Earlier lessons already used `read` and `write`.
 
 ```dml
 register Timer1BGLoad size 4 @ 0x18 is (read, write, get) {
@@ -227,10 +233,9 @@ register Timer1BGLoad size 4 @ 0x18 is (read, write, get) {
 - **`write` template with an override** (DML §4.16.10, used since
   lesson 1): the only method with side effects.
 
-The re-base happens only while the timer is enabled, as in the `Load` and
-`Control` writes: a disabled timer already holds its count in
-`Timer1Value.val`, and register-only tests create the device without a
-clock.
+The model re-bases only while the timer is enabled. A disabled timer
+already holds its count in `Timer1Value.val`. Register-only tests can
+therefore use the device without a clock.
 
 The comment above `Timer1Load` was rewritten to state the kept
 simplification precisely (section 11).
@@ -278,8 +283,8 @@ Reading the manual (step 1):
 
 | Question | Prediction | Result |
 |---|---|---|
-| `BGLoad` 100 stored without re-base, tick 25: `Value` | 85; should be 5 | Not run; derived from the formula, and the re-based model reads 5 |
-| Posted event after that write | Still fires at tick 30, while `Value` reads 80 | Not run; the tutor added that the next event would then be posted from 80 |
+| `BGLoad` 100 stored without re-base, tick 25: `Value` | 85; should be 5 | Predicted from the formula. The tutor reported 85 with re-basing removed. The working model read 5 |
+| Already posted event if earlier interrupts were cleared and the write only stores 100 | Still fires at tick 30, while `Value` reads 80 | Not run. Clearing at tick 30 would schedule tick 110 |
 | What the write must do | Re-base, then store | Implemented |
 | Load then `BGLoad` in one cycle | Needs no pending state under immediate load | Confirmed in step 4 |
 
@@ -289,9 +294,9 @@ Building and testing:
 |---|---|---|
 | 1: new test, `0x18` unmapped | Fails on the first `BGLoad` write with an access error | As predicted: trapped `spec-viol`, 17 passed, 1 failed |
 | 2: add `Timer1BGLoad` | All 18 pass | As predicted |
-| 2: without the re-base | First failure: `Value` 85 instead of 5 | Not run |
-| 2: without `configuration = "none"` | Suite passes; the attribute reads 100 through `get()` | Not run; the tutor agreed from DML §3.6.7.3 |
-| 3: second reload | Passes unchanged; `Value` 1 at 129, 100 at 130; without re-base 80 at 130 | Passed |
+| 2: without the re-base | First failure: `Value` 85 instead of 5 | Tutor reported this failure. No separate learner run |
+| 2: without `configuration = "none"` | Suite passes; the attribute reads 100 through `get()` | Tutor confirmed the prediction. No separate learner run |
+| 3: second reload | Passes unchanged; `Value` 1 at 129, 100 at 130; without re-base 80 at 130 | Passed with re-base. The prediction of 80 was not run |
 | 4: `Load` 10 then `BGLoad` 20 | `Value` 10; reloads to 20 at +10 and +30; `Load` reads 20 | Passed |
 | 4: reverse order | Model reloads 10; §3.2.1 read order-free says 20 | Recorded as a model choice and tested |
 | 5: `BGLoad` 10 at cycle 3 | RIS 0, MIS 0, one event; raises at 5 and 15 | Passed |
@@ -312,17 +317,12 @@ call was restored and the suite passed.
   as order-free and found that the model disagrees for `BGLoad` then
   `Load`. Comparing it with §3.2.7 turned it into an explicit
   interpretation with its own test, not a model change.
-- **Tutor tooling.** The tutor's first compile check of the `BGLoad`
-  sketch launched a Python check script straight through `./simics` and
-  did not return; it was stopped and the temporary edit reverted. A copy
-  of the suite in a directory outside the project reported "No tests".
-  Running the real suite through `./bin/test-runner` worked. Neither
-  affected the learner's files.
+- **A missing reschedule can hide behind a correct event count.** The
+  queue held one event both before and after the background write.
+  Recording the raise cycle exposed the stale deadline in the mutation
+  check (§9).
 
 ## 11. Simplifications
-
-These match the comments in `sp804.dml` and the table in the module
-README.
 
 - **Immediate `Load`, kept** (comment above `Timer1Load`). The model
   starts counting at the next divided tick after the write. Hardware
@@ -347,10 +347,13 @@ README.
   checks it.
 - **`BGLoad` in 16-bit mode.** By the lesson 3 interpretation a reload
   supplies all 32 bits; a `BGLoad` reload should too. Not tested.
-- **Narrow accesses to `BGLoad` (lesson 7).** A partial write is merged
-  by the bank before `write()` runs. Whether it merges with `Load`'s
-  value through `get()` or with `BGLoad`'s own unused `val` has not been
-  checked.
+- **Narrow accesses to `BGLoad` (lesson 7).** DDI 0271D, Preface,
+  “Register fields”, specifies word accesses unless stated otherwise.
+  DML §4.13 (`partial`, enabled by default) says a partial write merges
+  the incoming bits with the value from `get()` before calling `write()`.
+  Here that means `Timer1Load.val`. Verify the device's handling of
+  narrow accesses at `0x18` and enforce the documented access width.
+
 - **Two timers (lesson 6).** The `timer1_*` methods, the event, the
   connect and now `BGLoad` need a second instance, and `TIMINTC` is the OR
   of the two outputs.
@@ -374,18 +377,18 @@ README.
 
 ## 14. Progress
 
-| Topic | Level shown in this session |
-|---|---|
-| Restarting the count versus changing the next period; why both registers read the same value | Can explain: predicted the retroactive-period bug (85, then 80) from the formula before any code |
-| Re-basing before a reload change | Implemented from a sketch; explained each line and predicted the failure without it |
-| When a state change moves the zero-arrival event | Can explain: found the held-zero case independently |
-| `configuration = "none"`, `get()` and the default `read()` | Implemented from a sketch; predicted the effect of omitting `configuration` |
-| Predicting `Value` after mixed `Load` and `BGLoad` writes | Shown: every prediction in steps 3 and 4 matched |
-| Predicting RIS and the next raise after `BGLoad` writes | Shown: steps 5 and 6, including the held-zero case |
-| Writing tests from a scenario outline | Can implement independently: wrote all three tests and the fixture change from outlines |
-| Finding and settling an ambiguity in the manual | Shown: raised the reverse-order case, chose and documented an interpretation |
-| Mutation checks | Performed when suggested |
-| The delayed load on the next enabled edge | Can explain why the model keeps the immediate load |
+| Topic | Level | Evidence from this session |
+|---|---|---|
+| Restart versus changing the next period | Can explain | Derived 85 at tick 25 and 80 at tick 30 for a storage-only write |
+| Re-basing before a reload change | Can explain | Identified the required order before receiving the register sketch and implemented it from that sketch |
+| When a write moves the next zero arrival | Can explain | Identified held zero when prompted to examine `timer1_ticks_to_zero()` |
+| `configuration = "none"`, `get()` and default `read()` | Can explain | Implemented from a sketch and traced the attribute read through `get()` |
+| Predicting `Value` after mixed writes | Can explain | Predicted the current count, readback and reloads for both orders |
+| Predicting RIS and the next raise | Can explain | Predicted the cycles in steps 5 and 6, including the held-zero case |
+| Writing tests from supplied scenarios | Can implement independently | Wrote three tests using existing examples, supplied timings and fixture guidance. The tutor supplied the fixture line |
+| Interpreting ambiguous write order | Can explain | Compared the two readings of the tutor's reverse-order example and tested the chosen interpretation |
+| Mutation checks | Can explain | Performed the suggested mutation and traced the failure at cycle 10 to the raise at cycle 4 |
+| Timing of the internal load | Can explain | Explained why the model keeps the immediate load |
 
 ## 15. Next lesson
 
