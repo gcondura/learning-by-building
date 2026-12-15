@@ -115,6 +115,7 @@ bank regs {
             return timer1_masked();
         }
     }
+
     // §3.2.7: a second way to write Timer1Load. Reads return Load's value
     // (§3.2.1), so BGLoad stores nothing of its own and has no attribute.
     register Timer1BGLoad size 4 @ 0x18 is (read, write, get) {
