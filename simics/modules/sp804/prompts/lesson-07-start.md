@@ -79,6 +79,11 @@ lessons/lesson-06-two-timers.md):
   (lesson 4); TIMINTC as the OR of the masked outputs implemented from a
   sketch, with the single update site in update_irq() explained
   (lesson 6).
+- Can predict Value for both write orders tested in lesson 5 and
+  explain RIS and the next raise for the BGLoad interrupt scenarios
+  tested there.
+- Which resources the two timers share and which belong to each timer,
+  from Figure 2-1 and §§2.2.2 and 2.2.4: can explain (lesson 6).
 - Predicting TIMINT1, TIMINT2 and TIMINTC for a mix of timer states:
   can explain, shown through predictions (lesson 6).
 - configuration = "none" and get() for a register without its own state:
@@ -86,9 +91,11 @@ lessons/lesson-06-two-timers.md):
 - Reusing a timer with DML templates while keeping the bank's register
   names: can implement independently (lesson 6).
 - Attribute names of registers inside groups: can explain (lesson 6).
-- Checkpoint compatibility of internal names such as saved variables
-  and events: can explain (lesson 6). Keep the bank register names, the
-  connect names and the saved event names stable.
+- Checkpoint compatibility of internal names: can explain (lesson 6),
+  shown by restoring a lesson 5 checkpoint and by renaming its pending
+  event. Renaming a saved variable and checkpoint migration are not
+  tested. Keep the bank register names, the connect names, the saved
+  variable names and the saved event names stable.
 - Writing tests from a scenario outline: can implement independently.
 - Mutation checks: can explain; performed when suggested.
 
