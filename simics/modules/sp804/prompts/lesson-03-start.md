@@ -6,6 +6,10 @@ Fill in "About me" first, or delete what you do not want to say.
 ```text
 Lesson 3 of the SP804 project: control and modes.
 
+Read AGENTS.md and BRIEF.md in the repository root. Start with two
+or three questions from the Self-check in the lesson 2 chapter. Wait for
+my answers and discuss them before introducing new material.
+
 About me (fill in or delete):
 - Background: <for example: software engineer, no hardware experience>
 - Pace: <for example: one hour; stop after the first passing test>
@@ -23,8 +27,10 @@ Read first, with me (ARM DDI 0271D; I have my own copy):
   (16-bit, free-running, prescale 1).
 - 2.2.8 and Table 2-1: programming the interval and the prescale settings.
 - The note in 3.2.2 about Value in 16-bit mode.
-- 3.2.3 and Table 3-2: every field of TimerXControl, including the
-  TimerMode bit, whose description contradicts the mode names in 2.2.6.
+- 3.2.3 and Table 3-2: every field of TimerXControl. Ask me to write
+  down the TimerMode value for each mode from the table, then compare
+  it with the reset summary and both mode descriptions in 2.2.6.
+  Wait for my reading before explaining yours.
 Also, from the DML 1.4 reference manual shipped with Simics: 3.6.7.4
 Fields, 4.15 Field objects, and 4.16 Templates for registers and fields.
 
@@ -68,8 +74,8 @@ Open questions carried over:
 - Accesses that are not 32 bits wide: kept for lesson 7.
 
 By the end I should be able to:
-- explain each TimerXControl field and the TimerMode contradiction, and
-  say which reading the model follows and why;
+- explain each TimerXControl field and justify the TimerMode values
+  the model uses with evidence from the manual;
 - implement periodic reload, one-shot halt and 16-bit wrap on top of
   compute-on-read;
 - predict Value after N timer clock cycles for any mode, size and

@@ -8,10 +8,19 @@ itself, and the tutoring rules are already in [`AGENTS.md`](../../../../AGENTS.m
 ```text
 Lesson NN of the SP804 project: <lesson title>.
 
+Read AGENTS.md and BRIEF.md in the repository root. In lesson 1, ask
+about my background. From lesson 2 on, open with two or three questions
+from the previous chapter's Self-check. Wait for my answers and discuss
+them before introducing new material.
+
 About me (fill in or delete):
 - Background: <for example: software engineer, no hardware experience>
 - Pace: <for example: one hour, stop after the first working test>
-- Mode: <desk | running>; follow prompts/<desk-mode|running-mode>.md.
+- Mode: <desk or running>. Follow simics/modules/sp804/prompts/<mode>-mode.md.
+
+Let me write the changes unless I explicitly ask you to edit. Review
+each change with me. Ask for my prediction before every build, test
+or experiment, wait for it and compare it with the result.
 
 Objective:
 <one or two sentences: the behavior the model gains in this lesson>
@@ -40,9 +49,10 @@ By the end I should be able to:
 Done when:
 - the new behavior has tests in simics/modules/sp804/test/ and the full suite
   passes with ./bin/test-runner;
-- lessons/lesson-NN-<slug>.md is written from prompts/lesson-summary.md;
+- lessons/lesson-NN-<slug>.md uses my notes and prompts/lesson-summary.md;
 - snapshots/lesson-NN-end.dml holds the finished model;
-- prompts/lesson-<NN+1>-start.md is written from this template;
+- prompts/lesson-<NN+1>-start.md is written from this template, or the
+  final chapter lists follow-up work if the outline is complete;
 - the lesson table in simics/modules/sp804/README.md is updated;
 - the work is committed in small steps that name their sources.
 ```

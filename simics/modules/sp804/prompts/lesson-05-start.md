@@ -6,6 +6,10 @@ Fill in "About me" first, or delete what you do not want to say.
 ```text
 Lesson 5 of the SP804 project: reload semantics.
 
+Read AGENTS.md and BRIEF.md in the repository root. Start with two
+or three questions from the Self-check in the lesson 4 chapter. Wait for
+my answers and discuss them before introducing new material.
+
 About me (fill in or delete):
 - Background: <for example: software engineer, no hardware experience>
 - Pace: <for example: one hour; stop after the first passing test>

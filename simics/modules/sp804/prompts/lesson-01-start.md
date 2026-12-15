@@ -6,6 +6,9 @@ Fill in "About me" first, or delete what you do not want to say.
 ```text
 Lesson 1 of the SP804 project: reading a specification.
 
+Read AGENTS.md and BRIEF.md in the repository root. Start by asking
+about my background and what I want to learn before we open the manual.
+
 About me (fill in or delete):
 - Background: <for example: software engineer, no hardware experience>
 - Pace: <for example: one hour; stop after the first passing test>
@@ -25,7 +28,7 @@ Read first, with me (ARM DDI 0271D; I have my own copy):
 - 3.1, Table 3-1: the register map. Find every column we need.
 - 3.2.1 and 3.2.2: Load and Value.
 Also, from the DML 1.4 reference manual shipped with Simics
-(simics/documentation, or ./simics then help): chapter 3, sections 3.6.6
+(from simics/, run ./documentation or ./simics then help): chapter 3, sections 3.6.6
 Register Banks and 3.6.7 Registers, and chapter 5, Standard Templates,
 section 5.2.4 read_only.
 

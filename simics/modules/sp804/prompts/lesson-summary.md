@@ -4,7 +4,10 @@ At the end of a lesson, ask the agent to write the chapter with the text
 below. The chapter is saved as `simics/modules/sp804/lessons/lesson-NN-<slug>.md`.
 
 ```text
-Write the chapter for this lesson as lessons/lesson-NN-<slug>.md.
+Ask me for my notes first. What can I explain in my own words? What
+surprised me? What still needs work? Wait for my answers and use them
+to write lessons/lesson-NN-<slug>.md. Distinguish my predictions and
+changes from yours. Let me check the chapter before we commit.
 
 It is a permanent record a later reader follows without this conversation,
 so write it from what happened in the session and from the sources, in
@@ -36,14 +39,15 @@ Use these sections, leaving out any that are empty:
 13. Self-check: five or so questions a reader should be able to answer.
 14. Progress: for each topic, one of "encountered", "can explain", or
     "can implement independently", based only on what the session showed.
-15. Next lesson: the objective, and the snapshot it starts from.
+15. Next lesson: the objective and starting snapshot. In the final
+    chapter, list follow-up work and link to the finished snapshot.
 
 Do not claim the learner mastered a topic unless the session showed it by
 explanation, implementation, testing, or debugging.
 
-Then list the files that should be committed: the chapter, the snapshot,
-the next lesson's prompt, the README lesson table, and any test or script.
-For maintainers, include the next lesson's starting tag in the root README
+List the chapter, snapshot, README lesson table and any tests or scripts
+to commit. Include the next prompt only if another lesson follows.
+For maintainers, update the starting points in the root README
 and follow the publishing steps in [AGENTS.md](../../../../AGENTS.md)
 after merging.
 ```

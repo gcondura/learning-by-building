@@ -6,6 +6,10 @@ Fill in "About me" first, or delete those lines.
 ```text
 Lesson 8 of the SP804 project: validating against software.
 
+Read AGENTS.md and BRIEF.md in the repository root. Start with two
+or three questions from the Self-check in the lesson 7 chapter. Wait for
+my answers and discuss them before introducing new material.
+
 About me (fill in or delete):
 - Background: <for example, software engineer with no hardware experience>
 - Pace: <for example, one hour through the first replayed driver sequence>

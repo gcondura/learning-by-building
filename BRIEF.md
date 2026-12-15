@@ -1,8 +1,8 @@
 # Brief: Learning by Building
 
-This brief starts a new, self-contained learning project. Give it to a fresh
-AI agent session as the first message. The standing rules for every session
-are in [`AGENTS.md`](AGENTS.md); the agent loads them automatically.
+This brief describes the project and its sources. For a lesson, use the
+[tutoring instructions](README.md#start-your-tutoring-session) and ask the
+agent to read [`AGENTS.md`](AGENTS.md) and this brief.
 
 ## Goal
 
@@ -16,8 +16,8 @@ Every lesson leaves the learner with:
 - tests that pass for the behavior added so far;
 - a short chapter explaining the hardware concept, the modeling decision, and
   the DML used;
-- a snapshot of the code at the end of the lesson, which is also the starting
-  point of the next one.
+- a snapshot of the finished code and a prompt for the next lesson,
+  or a list of follow-up projects after lesson 8.
 
 ## Source rules
 
@@ -100,8 +100,8 @@ Points the first checklist missed:
   summary in §2.2.6 say 0 is free-running; the "Free-running mode" and
   "Periodic mode" paragraphs of §2.2.6 say the opposite. The project
   follows Table 3-2, which agrees with the reset state and with how the
-  Linux driver sets periodic mode (bit 6). Lesson 3 should show this
-  contradiction to the learner.
+  Linux driver sets periodic mode (bit 6). In lesson 3, ask the learner
+  to compare the passages before sharing this interpretation.
 - **A third interrupt output.** Besides `TIMINT1` and `TIMINT2` there is a
   combined output `TIMINTC`, the OR of the two (Figure 2-1, Table A-2).
 - **`Load` = 0** raises the interrupt immediately; the minimum valid load is
@@ -183,15 +183,18 @@ Each lesson is one new agent session, started from that lesson's prompt. The
 same steps serve the maintainer writing the project and a reader following it
 later.
 
-1. Open the repository with an agent and paste
-   `simics/modules/sp804/prompts/lesson-NN-start.md`. `AGENTS.md` loads
-   automatically and makes the agent act as a tutor.
-2. Copy the lesson's starting snapshot over `sp804.dml`, build, and load it.
-3. Read the relevant part of the manual first, then predict the behavior.
-4. Change the model in small steps: edit, build, restart Simics, test.
-5. Add tests for the new behavior and run the full suite.
-6. Write the chapter in `lessons/`, citing the manual sections used.
-7. Save the snapshot, write the next lesson's prompt, and commit.
+1. Use the [starting tag and current prompt](README.md#lesson-starting-points).
+   Start with the learner's background in lesson 1 or two or three questions
+   from the preceding chapter's Self-check in later lessons.
+2. Compare `sp804.dml` with the starting snapshot and preserve work in
+   progress. Ask for predictions before every build, test and experiment.
+3. Read the relevant manual sections together and agree on the behavior.
+4. The learner edits the model and tests. The tutor reviews each change
+   before the build. Restart Simics and compare results with predictions.
+5. Run the full suite. Write a chapter from the learner's notes and the
+   session, citing the manual sections used.
+6. Save the snapshot, prepare the next prompt or final follow-up list,
+   and commit.
 
 ### What a lesson prompt contains
 
@@ -202,11 +205,11 @@ project state. An agent reads the files itself, so a lesson prompt stays short:
 - the manual sections to read;
 - the starting snapshot and the startup script to use;
 - what the learner should be able to explain and implement afterwards;
-- the definition of done: tests, chapter, snapshot, next prompt;
+- the expected tests, chapter, snapshot and next prompt or final follow-up;
 - a placeholder for the learner's background and pace, which a reader fills
   in.
 
-It does not repeat the tutoring rules; those are in `AGENTS.md`.
+The full tutoring rules are in `AGENTS.md`.
 
 ## First session
 
