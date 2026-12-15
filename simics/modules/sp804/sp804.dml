@@ -46,6 +46,13 @@ bank regs {
     register Timer1Control size 4 @ 0x08 is write {
         param init_val = 0x20;
 
+        field TimerEn   @ [7];
+        field TimerMode @ [6];
+        field IntEnable @ [5];
+        field TimerPre  @ [3:2];
+        field TimerSize @ [1];
+        field OneShot   @ [0];
+
         method write(uint64 value) {
             local bool was_enabled = timer1_enabled();
             local bool enable = (value & TIMER_EN) != 0;
@@ -71,7 +78,7 @@ attribute timclk_frequency is uint64_attr {
 saved double base_time;
 
 method timer1_enabled() -> (bool) {
-    return (regs.Timer1Control.val & TIMER_EN) != 0;
+    return regs.Timer1Control.TimerEn.val == 1;
 }
 
 method timer1_current_value() -> (uint64) {
