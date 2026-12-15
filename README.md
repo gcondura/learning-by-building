@@ -23,6 +23,7 @@ previous tag so you get the prompt and earlier tests without the solution.
 | [Lesson 5](simics/modules/sp804/prompts/lesson-05-start.md) | `sp804-lesson-04` | Completed lesson 4, chapter and interrupt tests |
 | [Lesson 6](simics/modules/sp804/prompts/lesson-06-start.md) | `sp804-lesson-05` | Completed lesson 5, chapter and background load tests |
 | [Lesson 7](simics/modules/sp804/prompts/lesson-07-start.md) | `sp804-lesson-06` | Completed lesson 6, chapter and tests for both timers and their combined interrupt |
+| [Lesson 8](simics/modules/sp804/prompts/lesson-08-start.md) | `sp804-lesson-07` | Completed lesson 7, chapter and identification, memory-map, access-size and integration test tests |
 
 After cloning, run these commands from `simics/` to start lesson 1 on
 your own branch.

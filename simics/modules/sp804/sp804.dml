@@ -1,13 +1,15 @@
 // © 2026 gcondura. MIT licence; see LICENSE at the repository root.
 //
-// End of lesson 6: an Arm SP804 dual timer (ARM DDI 0271D) device with
+// End of lesson 7: an Arm SP804 dual timer (ARM DDI 0271D) device with
 // both timers' counting, interrupt and background load registers (Table 3-1,
-// §§3.2.1–3.2.7).
+// §§3.2.1–3.2.7), the identification registers (§§3.2.8–3.2.9) and the
+// integration test registers (§4.3). Only word accesses reach registers.
 // Each timer supports free-running, periodic and one-shot modes (§2.2.6).
 // TimerSize selects 16-bit counting at reset or 32-bit counting when set.
 // TimerPre divides the effective clock by 1, 16 or 256 (§2.2.5).
 // IntEnable masks the raw status. A cycle event latches each pending
-// expiration, and each TIMINT output follows the masked status (§3.2.6).
+// expiration, and normal outputs follow masked status (§3.2.6).
+// Integration test mode selects TimerITOP instead (§4.3).
 // BGLoad sets the next periodic reload without restarting the count (§3.2.7).
 
 dml 1.4;
@@ -32,21 +34,49 @@ connect TIMINT2 is signal_connect {
     param documentation = "Timer 2 interrupt receiver.";
 }
 
-// ARM DDI 0271D, Figure 2-1 and Table A-2: the OR of both masked outputs.
+// ARM DDI 0271D, Figures 2-1 and 4-1: OR the two selected outputs.
 connect TIMINTC is signal_connect {
     param documentation = "Combined interrupt receiver.";
 }
 
-// Direct Simics attribute writes bypass update_irq() and the outputs.
+// Direct Simics attribute writes bypass update_outputs() and the outputs.
 // A pre-lesson-6 checkpoint has no saved TIMINTC level. Restore does
 // not recompute it, even if TIMINT1 was high when saved.
-method update_combined() {
-    TIMINTC.set_level(timer1.masked() | timer2.masked());
+// Figure 4-1: select the source after the timer core, leaving RIS/MIS live.
+method update_outputs() {
+    local bool testing = regs.TimerITCR.val == 1;
+    local uint1 first = testing ? (regs.TimerITOP.val & 1) : timer1.masked();
+    local uint1 second = testing ? ((regs.TimerITOP.val >> 1) & 1) : timer2.masked();
+    TIMINT1.set_level(first);
+    TIMINT2.set_level(second);
+    TIMINTC.set_level(first | second);
 }
 
 // Keep the register attributes on the bank with their hardware names.
 // DML 1.4 §§3.6.12 and 3.7: groups prefix attributes, templates share behavior.
 bank regs {
+    // ARM DDI 0271D Preface "Register fields" and Table A-1: word accesses
+    // only. DML 1.4 §4.13: other sizes reach unmapped_read/unmapped_write.
+    param partial = false;
+    param overlapping = false;
+
+    // Model choice: Table A-1 has no error response, so complete the access.
+    // Reads return 0 and writes are ignored (Preface: results unpredictable).
+    // Inquiry (debugger) accesses keep the DML defaults: reserved reads throw
+    // through unmapped_get, while narrow inquiry reads still return bytes.
+    method unmapped_read(uint64 offset, uint64 bits, void *aux)
+        -> (uint64) throws {
+        log spec_viol, 1, Register_Read:
+            "read at %#x: reserved address or non-word access; reads 0", offset;
+        return 0;
+    }
+
+    method unmapped_write(uint64 offset, uint64 value, uint64 bits,
+                          void *aux) throws {
+        log spec_viol, 1, Register_Write:
+            "write at %#x: reserved address or non-word access; ignored", offset;
+    }
+
     register Timer1Load size 4 @ 0x00 is timer_load { param counter = timer1; }
     register Timer1Value size 4 @ 0x04 is timer_value { param counter = timer1; }
     register Timer1Control size 4 @ 0x08 is timer_control { param counter = timer1; }
@@ -62,6 +92,38 @@ bank regs {
     register Timer2RIS size 4 @ 0x30 is timer_ris;
     register Timer2MIS size 4 @ 0x34 is timer_mis { param counter = timer2; }
     register Timer2BGLoad size 4 @ 0x38 is timer_bgload { param counter = timer2; }
+
+    // ARM DDI 0271D §4.3, Tables 4-1 and 4-2. Store only implemented
+    // bits. Model choice: reserved TimerITCR bits read as zero, and
+    // TimerITOP reads return 0 with a spec-viol log (write_only).
+    register TimerITCR size 4 @ 0xF00 is write {
+        param init_val = 0;
+        method write(uint64 value) {
+            default(value & 1);
+            update_outputs();
+        }
+    }
+
+    register TimerITOP size 4 @ 0xF04 is (write_only, write) {
+        param init_val = 0;
+        method write(uint64 value) {
+            default(value & 3);
+            update_outputs();
+        }
+    }
+
+    // ARM DDI 0271D §§3.2.8–3.2.9, Tables 3-6 to 3-13.
+    // Each hard-coded ID byte occupies a word. The model returns zero
+    // for bits 31:8, whose read value the manual leaves undefined.
+    register TimerPeriphID0 size 4 @ 0xFE0 is constant { param init_val = 0x04; }
+    register TimerPeriphID1 size 4 @ 0xFE4 is constant { param init_val = 0x18; }
+    register TimerPeriphID2 size 4 @ 0xFE8 is constant { param init_val = 0x14; }
+    register TimerPeriphID3 size 4 @ 0xFEC is constant { param init_val = 0x00; }
+
+    register TimerPCellID0 size 4 @ 0xFF0 is constant { param init_val = 0x0D; }
+    register TimerPCellID1 size 4 @ 0xFF4 is constant { param init_val = 0xF0; }
+    register TimerPCellID2 size 4 @ 0xFF8 is constant { param init_val = 0x05; }
+    register TimerPCellID3 size 4 @ 0xFFC is constant { param init_val = 0xB1; }
 }
 
 saved cycles_t base_cycles;
@@ -72,7 +134,6 @@ group timer1 is timer_counter {
     param value_reg = regs.Timer1Value;
     param control_reg = regs.Timer1Control;
     param raw_reg = regs.Timer1RIS;
-    param irq = TIMINT1;
     param origin_cycle = dev.base_cycles;
     param expiry = timer1_zero;
 }
@@ -85,7 +146,6 @@ group timer2 is timer_counter {
     param value_reg = regs.Timer2Value;
     param control_reg = regs.Timer2Control;
     param raw_reg = regs.Timer2RIS;
-    param irq = TIMINT2;
     param origin_cycle = dev.timer2_base_cycles;
     param expiry = timer2_zero;
 }
@@ -170,7 +230,7 @@ template timer_load is (register, write) {
         // Load as an immediate expiration, even while disabled.
         if ((value & counter.mask()) == 0) {
             counter.raw_reg.val = 1;
-            counter.update_irq();
+            update_outputs();
         }
         counter.schedule();
     }
@@ -217,7 +277,7 @@ template timer_control is (register, write) {
             log spec_viol: "%s: TimerPre = 11 is undefined; using divide by 256", this.name;
         if (!was_enabled && enable)
             counter.origin_cycle = SIM_cycle_count(dev.obj);
-        counter.update_irq();
+        update_outputs();
         counter.schedule();
     }
 }
@@ -227,7 +287,7 @@ template timer_intclr is (register, write_only, write) {
     param counter;
     method write(uint64 value) {
         counter.raw_reg.val = 0;
-        counter.update_irq();
+        update_outputs();
         counter.schedule();
     }
 }
@@ -272,7 +332,7 @@ template timer_expiration is simple_cycle_event {
     param counter;
     method event() {
         counter.raw_reg.val = 1;
-        counter.update_irq();
+        update_outputs();
         counter.schedule();
     }
 }
@@ -282,18 +342,12 @@ template timer_counter {
     param value_reg;
     param control_reg;
     param raw_reg;
-    param irq;
     param origin_cycle;
     param expiry;
 
-    // §3.2.6: MIS and the interrupt output use the same masked status.
+    // §3.2.6: MIS and the normal interrupt output use the same masked status.
     method masked() -> (uint1) {
         return raw_reg.val & control_reg.IntEnable.val;
-    }
-
-    method update_irq() {
-        irq.set_level(masked());
-        update_combined();
     }
 
     method rebase() {
