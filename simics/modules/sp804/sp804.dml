@@ -20,7 +20,7 @@ import "simics/model-iface/cycle.dml";
 param desc = "Arm SP804 dual timer (learning model)";
 param documentation = "A model of the Arm Dual-Timer Module (SP804),"
     + " built step by step from ARM DDI 0271D. This version has"
-    + " two counters with individual interrupts. It supports 16-bit"
+    + " two counters with individual and combined interrupts. It supports 16-bit"
     + " and 32-bit counting in free-running, periodic and one-shot modes.";
 
 // ARM DDI 0271D, Table A-2: active-high individual interrupt outputs.
@@ -30,6 +30,15 @@ connect TIMINT1 is signal_connect {
 
 connect TIMINT2 is signal_connect {
     param documentation = "Timer 2 interrupt receiver.";
+}
+
+// ARM DDI 0271D, Figure 2-1 and Table A-2: the OR of both masked outputs.
+connect TIMINTC is signal_connect {
+    param documentation = "Combined interrupt receiver.";
+}
+
+method update_combined() {
+    TIMINTC.set_level(timer1.masked() | timer2.masked());
 }
 
 // Keep the register attributes on the bank with their hardware names.
@@ -278,6 +287,7 @@ template timer_counter {
 
     method update_irq() {
         irq.set_level(masked());
+        update_combined();
     }
 
     method rebase() {
