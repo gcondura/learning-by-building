@@ -39,3 +39,17 @@ for tick, expected in [(26, 4), (29, 1), (30, 100), (31, 99), (129, 1), (130, 10
     simics.SIM_continue(tick - previous)
     stest.expect_equal(val.read(), expected, f'Periodic Value at tick {tick}')
     previous = tick
+
+# §3.2.1: write both registers before the next enabled timer clock edge.
+# Load sets the current count and BGLoad supplies every subsequent reload.
+load.write(10)
+bgload.write(20)
+stest.expect_equal(val.read(), 10, 'Load sets the count before the next tick')
+stest.expect_equal(load.read(), 20, 'Load reads back the new period')
+stest.expect_equal(bgload.read(), 20, 'BGLoad reads back the new period')
+
+previous = 0
+for offset, expected in [(1, 9), (9, 1), (10, 20), (11, 19), (29, 1), (30, 20)]:
+    simics.SIM_continue(offset - previous)
+    stest.expect_equal(val.read(), expected, f'Value {offset} ticks after both writes')
+    previous = offset
