@@ -36,7 +36,8 @@ bank regs {
     }
 
     // Software reads the current count. The stored val stays at the
-    // last load or the count held when TimerEn was cleared.
+    // last load, disable or re-base. Checkpoints need this stored base
+    // paired with base_cycles, so only register reads compute a live count.
     register Timer1Value size 4 @ 0x04 is (read_only, read) {
         param init_val = 0xFFFFFFFF;
 
@@ -60,9 +61,14 @@ bank regs {
             local bool was_enabled = timer1_enabled();
             local bool enable = (value & TIMER_EN) != 0;
 
-            // Capture the count while the old enable bit is still set.
-            if (was_enabled && !enable)
-                regs.Timer1Value.val = timer1_current_value();
+            // §3.2.3 cautions against reconfiguration while running.
+            // Model choice: preserve elapsed ticks under the old settings.
+            local bool changed = ((this.val ^ value) & COUNT_SETTINGS) != 0;
+            if (was_enabled && (!enable || changed)) {
+                if (enable)
+                    log spec_viol: "Timer1Control counting settings changed while enabled";
+                timer1_rebase();
+            }
             default(value);
             if (this.TimerPre.val == 3)
                 log spec_viol: "TimerPre = 11 is undefined; using divide by 256";
@@ -73,14 +79,30 @@ bank regs {
 }
 
 param TIMER_EN = 1 << 7;
+// Table 3-2: TimerMode, TimerPre, TimerSize and OneShot.
+param COUNT_SETTINGS = (1 << 6) | (3 << 2) | (1 << 1) | 1;
 
 attribute timclk_frequency is uint64_attr {
     param documentation = "Effective TIMCLK frequency in Hz (ARM DDI 0271D,"
-        + " §2.2.2). Set before enabling the timer.";
+        + " §2.2.2). Rate changes preserve the current count.";
     param init_val = 1000000;
+
+    method set(attr_value_t value) throws {
+        // Restore the saved base unchanged during checkpoint or snapshot load.
+        if (SIM_object_is_configured(dev.obj) && !SIM_is_restoring_state(dev.obj)
+            && timer1_enabled() && SIM_attr_is_uint64(value)
+            && SIM_attr_integer(value) != this.val)
+            timer1_rebase();
+        default(value);
+    }
 }
 
 saved cycles_t base_cycles;
+
+method timer1_rebase() {
+    regs.Timer1Value.val = timer1_current_value();
+    base_cycles = SIM_cycle_count(dev.obj);
+}
 
 method timer1_enabled() -> (bool) {
     return regs.Timer1Control.TimerEn.val == 1;
@@ -97,7 +119,7 @@ method timer1_divisor() -> (uint64) {
 }
 
 // Count TIMCLK edges since cycle zero using the Simics cycle interface.
-// Assume fixed clock rates. Split off whole seconds to avoid multiplying
+// Assume a fixed queue clock rate. Split off whole seconds to avoid multiplying
 // the full cycle count by TIMCLK. The remaining product and total edge
 // count must each fit in uint64.
 method timclk_edges(cycles_t cycles) -> (uint64) {

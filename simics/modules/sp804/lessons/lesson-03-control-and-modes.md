@@ -38,3 +38,31 @@ In 16-bit mode only the low half reaches zero. We interpret §3.2.2 as
 allowing all 32 loaded bits to appear in `Value`. The
 [one-shot test](../test/s-timer1-oneshot.py) checks that a load of
 `0x12340003` settles at `0x12340000`.
+
+## Changing the rate without rewriting the past
+
+At 1 MHz, start from 100000 and run 1000 cycles. The count is now
+99000. If software changes the divisor to 16 and runs another 160 cycles,
+only ten more ticks should pass. Our first implementation gave 99928
+because it divided all 1160 cycles by 16, including the first 1000.
+
+DDI 0271D §3.2.3 tells software to disable the timer before changing its
+mode, size or prescaler. For a change that leaves the timer enabled, the
+model logs a specification violation and **re-bases** the count. It saves
+the current value and cycle under the old settings, then applies the new
+ones. Divided edges still fall on multiples of 16, so the next tick after
+cycle 1000 is at 1008. Changing only the interrupt enable leaves the count
+calculation alone. Changing the model's TIMCLK frequency also re-bases
+the count. We assume the queue clock rate stays fixed.
+
+## What a checkpoint needs
+
+A checkpoint saves simulation state for a later restore. The Simics
+`Timer1Value` attribute holds the starting value paired with `base_cycles`.
+Software reading the register sees the count calculated from that pair.
+
+Suppose both clocks run at 1 MHz with no prescaling. Start at 100 on
+cycle 0 and save at cycle 30. The register reads 70. Saving 70 as the
+base while keeping cycle 0 would subtract those 30 ticks again after
+restore, giving 40. Saving the original pair (100, 0) gives 70 at cycle 30.
+Restoring the TIMCLK attribute must also leave that pair intact.
