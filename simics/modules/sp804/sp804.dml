@@ -135,12 +135,13 @@ method timclk_cycle_of_edge(uint64 n) -> (cycles_t) {
     return (n / f) * hz + product / f + (product % f != 0 ? 1 : 0);
 }
 
-// Simplification (ARM DDI 0271D, §3.2.1 and §3.2.2):
-// Update the software-visible Value immediately on a Load write.
-// The model starts counting at the next divided tick. Hardware loads
-// the count at the next enabled TIMCLK edge. The first decrement and
-// interrupt can therefore occur about one enabled edge earlier in the
-// model. The manual does not specify the exact difference.
+// ARM DDI 0271D, §§3.2.1–3.2.2 say that Value reflects a Load write
+// immediately. The counter itself loads on the next rising edge of
+// TIMCLK with TIMCLKENX high.
+// The model simplifies counting by using the next divided tick after
+// the write for the first decrement. That decrement and the interrupt
+// can occur about one enabled edge earlier than in hardware. The manual
+// does not specify the exact difference.
 template timer_load is (register, write) {
     param counter;
     param init_val = 0x00000000;
