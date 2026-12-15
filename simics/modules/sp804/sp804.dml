@@ -11,6 +11,7 @@ dml 1.4;
 device sp804;
 
 import "utility.dml";
+import "simics/model-iface/cycle.dml";
 
 param desc = "Arm SP804 dual timer (learning model)";
 param documentation = "A model of the Arm Dual-Timer Module (SP804),"
@@ -29,7 +30,7 @@ bank regs {
             default(value);
             regs.Timer1Value.val = value;
             if (timer1_enabled())
-                base_time = SIM_time(dev.obj);
+                base_cycles = SIM_cycle_count(dev.obj);
         }
     }
 
@@ -65,7 +66,7 @@ bank regs {
             if (this.TimerPre.val == 3)
                 log spec_viol: "TimerPre = 11 is undefined; using divide by 256";
             if (!was_enabled && enable)
-                base_time = SIM_time(dev.obj);
+                base_cycles = SIM_cycle_count(dev.obj);
         }
     }
 }
@@ -78,7 +79,7 @@ attribute timclk_frequency is uint64_attr {
     param init_val = 1000000;
 }
 
-saved double base_time;
+saved cycles_t base_cycles;
 
 method timer1_enabled() -> (bool) {
     return regs.Timer1Control.TimerEn.val == 1;
@@ -94,20 +95,33 @@ method timer1_divisor() -> (uint64) {
     return 256;
 }
 
+// Count TIMCLK edges since cycle zero using the Simics cycle interface.
+// Assume fixed clock rates. Split off whole seconds to avoid multiplying
+// the full cycle count by TIMCLK. The remaining product and total edge
+// count must each fit in uint64.
+method timclk_edges(cycles_t cycles) -> (uint64) {
+    local conf_object_t *clk = SIM_object_clock(dev.obj);
+    local const cycle_interface_t *iface = SIM_c_get_interface(clk, "cycle");
+    local uint64 hz = iface->get_frequency(clk);
+    local uint64 seconds = cycles / hz;
+    local uint64 remainder = cycles % hz;
+    return seconds * timclk_frequency.val
+        + (remainder * timclk_frequency.val) / hz;
+}
+
 method timer1_current_value() -> (uint64) {
     if (!timer1_enabled())
         return regs.Timer1Value.val;
 
-    // Lesson 2 design (§2.2.6): compute Value on read and on disable.
-    // §2.2.5 does not specify when the prescaler restarts. We count
-    // divided ticks from time zero, even across enables and Load writes:
-    // ticks = floor(now * f) - floor(base * f), with times in seconds
-    // and f in Hz. On re-enable, keep the held value and reset base time
-    // so the next clock edge counts even if only part of a cycle passes.
-    // Simplification: accept SIM_time's double precision loss on long runs.
-    local double f = cast(timclk_frequency.val, double) / timer1_divisor();
-    local uint64 ticks = cast(SIM_time(dev.obj) * f, uint64)
-        - cast(base_time * f, uint64);
+    // Compute Value on read and on disable (§2.2.6). Section 2.2.5
+    // leaves prescaler restart timing unspecified. Divide each absolute
+    // edge count separately so enables and Load writes keep the same
+    // divided tick boundaries. Integer arithmetic avoids rounding an
+    // exact boundary down to the preceding tick.
+    local uint64 divisor = timer1_divisor();
+    local cycles_t now = SIM_cycle_count(dev.obj);
+    local uint64 ticks = timclk_edges(now) / divisor
+        - timclk_edges(base_cycles) / divisor;
     local uint64 base = regs.Timer1Value.val;
     if (regs.Timer1Control.TimerSize.val == 1)
         return (base - ticks) & 0xFFFFFFFF;
