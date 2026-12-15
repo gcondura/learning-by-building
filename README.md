@@ -19,6 +19,7 @@ previous tag so you get the prompt and earlier tests without the solution.
 | [Lesson 1](simics/modules/sp804/prompts/lesson-01-start.md) | `sp804-lesson-00` | Setup, empty device and load test |
 | [Lesson 2](simics/modules/sp804/prompts/lesson-02-start.md) | `sp804-lesson-01` | Completed lesson 1, chapter and register tests |
 | [Lesson 3](simics/modules/sp804/prompts/lesson-03-start.md) | `sp804-lesson-02` | Completed lesson 2, chapter and counting tests |
+| [Lesson 4](simics/modules/sp804/prompts/lesson-04-start.md) | `sp804-lesson-03` | Completed lesson 3, chapter and mode, size and prescale tests |
 
 After cloning, run these commands from `simics/` to start lesson 1 on
 your own branch.
