@@ -216,7 +216,8 @@ method timer1_ticks_to_zero(uint64 v) -> (uint64) {
 }
 
 method timer1_schedule() {
-    // Register-only tests can use a disabled timer without a queue.
+    // Model convenience for register-only tests: a disabled timer may
+    // have no Simics clock. This guard has no hardware counterpart.
     if (!SIM_object_clock(dev.obj))
         return;
     timer1_zero.remove();
