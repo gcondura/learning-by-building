@@ -52,6 +52,10 @@ lessons/lesson-02-counting-in-simulated-time.md):
 Open questions carried over:
 - The reset state is 16-bit mode, but lesson 2 counts in 32 bits. Lesson
   3 removes that simplification.
+- The lesson 2 wrap test assumes 32-bit counting. Once TimerSize is
+  implemented, explicitly select 32-bit mode in that test and add a
+  separate test for the 16-bit reset behavior. Otherwise the existing wrap
+  test will fail for the right hardware reason.
 - Changing timclk_frequency while the timer is enabled rescales ticks
   already counted. Does a prescale change while enabled have the same
   problem, and how should the model handle both?
