@@ -23,9 +23,11 @@ Read first, with me:
   (TimerPCellID0–3). Check the access notes as well as the reset values.
 - §4.1 Integration test harness overview and §4.3 Test registers
   (TimerITCR and TimerITOP). Trace all three outputs in both modes.
-- DML 1.4 reference manual on banks, register access, partial accesses
-  and signal_connect (§5.5.2). Check the shipped Simics Reference Manual
-  entry for memory-space and its map attribute before writing the test.
+- DML 1.4 reference manual: §3.6.6 Register Banks, §3.6.7.1 Mapping
+  Addresses To Registers, §4.13 Bank objects (the partial and overlapping
+  parameters, unmapped_read and unmapped_write) and §5.5.2 signal_connect.
+  Check the shipped Simics Reference Manual entry for memory-space and its
+  map attribute before writing the test.
 
 Start from:
 - Personal branch from sp804-lesson-06 after publication.
@@ -60,16 +62,35 @@ Start from:
   - s-timers-timclk.py
   - s-timers-timintc.py
 
-Already established in earlier lessons:
-- Lesson 1 (lessons/lesson-01-reading-a-specification.md) covers the
-  register map and direct bank accesses. Lessons 2 and 3 cover simulated
-  time, counting modes, width and prescaling.
-- Lesson 4 (lessons/lesson-04-interrupts.md) covers raw and masked
-  status and level signals. Lesson 5 (lessons/lesson-05-reload-semantics.md)
-  explains shared Load and BGLoad storage.
-- Lesson 6 (lessons/lesson-06-two-timers.md) covers the shared templates,
-  independent counters, shared clock, combined output and checkpoint
-  experiment. Keep the bank names and saved event names stable.
+Already established in earlier lessons
+(lessons/lesson-01-reading-a-specification.md to
+lessons/lesson-06-two-timers.md):
+- Can independently implement the periodic and one-shot counting
+  formulas used when reading Value (lesson 3).
+- Can explain exact edge counting from integer cycles and how to
+  re-base a running counter (lessons 3 and 5), including two timers
+  sharing one clock (lesson 6).
+- The zero-arrival event and rescheduling after every state change:
+  implemented with guidance in lesson 4; can explain, including when a
+  change moves the next arrival (lesson 5).
+- Raw versus masked status, a level interrupt, clearing through IntClr:
+  can explain.
+- connect, signal_connect and set_level: implemented from a sketch
+  (lesson 4); TIMINTC as the OR of the masked outputs implemented from a
+  sketch, with the single update site in update_irq() explained
+  (lesson 6).
+- Predicting TIMINT1, TIMINT2 and TIMINTC for a mix of timer states:
+  can explain, shown through predictions (lesson 6).
+- configuration = "none" and get() for a register without its own state:
+  implemented from a sketch; can explain (lesson 5).
+- Reusing a timer with DML templates while keeping the bank's register
+  names: can implement independently (lesson 6).
+- Attribute names of registers inside groups: can explain (lesson 6).
+- Checkpoint compatibility of internal names such as saved variables
+  and events: can explain (lesson 6). Keep the bank register names, the
+  connect names and the saved event names stable.
+- Writing tests from a scenario outline: can implement independently.
+- Mutation checks: can explain; performed when suggested.
 
 Open questions carried over:
 - How should partial writes work? A narrow BGLoad write currently merges
@@ -95,7 +116,9 @@ By the end I should be able to:
 
 Done when:
 - Tests in simics/modules/sp804/test/ read the eight ID registers in
-  address order (0x04 0x18 0x14 0x00 0x0D 0xF0 0x05 0xB1), check
+  address order (0x04 0x18 0x14 0x00 0x0D 0xF0 0x05 0xB1, from the
+  module README; confirm each value against Table 3-1 and
+  §§3.2.8–3.2.9 before writing the test), check
   integration test outputs and the return to normal operation, reach
   the bank through a memory space, and exercise the documented handling
   of non-word accesses and reserved addresses.
