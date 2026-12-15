@@ -1,8 +1,9 @@
 // © 2026 gcondura. MIT licence; see LICENSE at the repository root.
 //
-// End of lesson 1: an Arm SP804 dual timer (ARM DDI 0271D) device with
-// timer 1's Load and Value registers (Table 3-1, sections 3.2.1 and 3.2.2).
-// Nothing counts yet: Value changes only when Load is written.
+// End of lesson 2: an Arm SP804 dual timer (ARM DDI 0271D) device with
+// timer 1's Load, Value and Control registers (Table 3-1, §§3.2.1–3.2.3).
+// Lesson 2 simplifies §2.2.6 to 32-bit free-running mode even though
+// the hardware resets in 16-bit mode. Only TimerEn affects counting.
 
 dml 1.4;
 
@@ -13,23 +14,78 @@ import "utility.dml";
 param desc = "Arm SP804 dual timer (learning model)";
 param documentation = "A model of the Arm Dual-Timer Module (SP804),"
     + " built step by step from ARM DDI 0271D. This version has"
-    + " timer 1's Load and Value registers; nothing counts yet.";
+    + " timer 1's Load, Value and Control registers. It counts down in 32-bit free-running mode.";
 
 bank regs {
     // Simplification (ARM DDI 0271D, §3.2.1 and §3.2.2):
     // Update the software-visible Value immediately on a Load write.
-    // Internal counter timing and the next enabled TIMCLK edge
-    // will be modeled in a later lesson.
+    // Start counting from that write without delaying the internal load
+    // until the next enabled TIMCLK edge.
     register Timer1Load size 4 @ 0x00 is write {
         param init_val = 0x00000000;
 
         method write(uint64 value) {
             default(value);
             regs.Timer1Value.val = value;
+            if (timer1_enabled())
+                base_time = SIM_time(dev.obj);
         }
     }
 
-    register Timer1Value size 4 @ 0x04 is read_only {
+    // Software reads the current count. The stored val stays at the
+    // last load or the count held when TimerEn was cleared.
+    register Timer1Value size 4 @ 0x04 is (read_only, read) {
         param init_val = 0xFFFFFFFF;
+
+        method read() -> (uint64) {
+            return timer1_current_value();
+        }
     }
+
+    // ARM DDI 0271D, Tables 3-1 and 3-2. Store the full word for now.
+    register Timer1Control size 4 @ 0x08 is write {
+        param init_val = 0x20;
+
+        method write(uint64 value) {
+            local bool was_enabled = timer1_enabled();
+            local bool enable = (value & TIMER_EN) != 0;
+
+            // Capture the count while the old enable bit is still set.
+            if (was_enabled && !enable)
+                regs.Timer1Value.val = timer1_current_value();
+            default(value);
+            if (!was_enabled && enable)
+                base_time = SIM_time(dev.obj);
+        }
+    }
+}
+
+param TIMER_EN = 1 << 7;
+
+attribute timclk_frequency is uint64_attr {
+    param documentation = "Effective TIMCLK frequency in Hz (ARM DDI 0271D,"
+        + " §2.2.2). Set before enabling the timer.";
+    param init_val = 1000000;
+}
+
+saved double base_time;
+
+method timer1_enabled() -> (bool) {
+    return (regs.Timer1Control.val & TIMER_EN) != 0;
+}
+
+method timer1_current_value() -> (uint64) {
+    if (!timer1_enabled())
+        return regs.Timer1Value.val;
+
+    // Lesson 2 design (§2.2.6): compute Value on read and on disable.
+    // Count TIMCLK edges from a fixed clock origin, even across restarts:
+    // ticks = floor(now * f) - floor(base * f), with times in seconds
+    // and f in Hz. On re-enable, keep the held value and reset base time
+    // so the next clock edge counts even if only part of a cycle passes.
+    // Simplification: accept SIM_time's double precision loss on long runs.
+    local double f = timclk_frequency.val;
+    local uint64 ticks = cast(SIM_time(dev.obj) * f, uint64)
+        - cast(base_time * f, uint64);
+    return (regs.Timer1Value.val - ticks) & 0xFFFFFFFF;
 }
