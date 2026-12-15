@@ -53,3 +53,13 @@ for offset, expected in [(1, 9), (9, 1), (10, 20), (11, 19), (29, 1), (30, 20)]:
     simics.SIM_continue(offset - previous)
     stest.expect_equal(val.read(), expected, f'Value {offset} ticks after both writes')
     previous = offset
+
+# Model choice (§§3.2.1, 3.2.7): the last write sets the shared reload
+# value even when BGLoad precedes Load in the same cycle.
+bgload.write(20)
+load.write(10)
+stest.expect_equal(val.read(), 10, 'Load restarts the count after BGLoad')
+stest.expect_equal(load.read(), 10, 'Load keeps the last write')
+stest.expect_equal(bgload.read(), 10, 'BGLoad reflects the later Load write')
+simics.SIM_continue(10)
+stest.expect_equal(val.read(), 10, 'First reload uses the later Load write')
