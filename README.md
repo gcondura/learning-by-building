@@ -4,7 +4,10 @@ A free, step-by-step project for learning device modeling in the Intel®
 Simics® Simulator with DML 1.4, built around a real, publicly documented
 peripheral: the Arm SP804 dual timer.
 
-**Lessons 1 to 6 are complete. The lesson 7 prompt is ready.**
+**All eight lessons are complete.** The model of the SP804 is checked
+against the register sequences of the Linux `timer-sp804` driver; the
+follow-up work is listed at the end of
+[lesson 8](simics/modules/sp804/lessons/lesson-08-validating-against-software.md#15-next-lesson).
 The project plan and rules are in [`BRIEF.md`](BRIEF.md) and [`AGENTS.md`](AGENTS.md).
 The device model, the lesson table, and the sources are in
 [`simics/modules/sp804/`](simics/modules/sp804/README.md).
@@ -24,6 +27,7 @@ previous tag so you get the prompt and earlier tests without the solution.
 | [Lesson 6](simics/modules/sp804/prompts/lesson-06-start.md) | `sp804-lesson-05` | Completed lesson 5, chapter and background load tests |
 | [Lesson 7](simics/modules/sp804/prompts/lesson-07-start.md) | `sp804-lesson-06` | Completed lesson 6, chapter and tests for both timers and their combined interrupt |
 | [Lesson 8](simics/modules/sp804/prompts/lesson-08-start.md) | `sp804-lesson-07` | Completed lesson 7, chapter and identification, memory-map, access-size and integration test tests |
+| The finished project | `sp804-lesson-08` | Completed lesson 8, chapter and Linux driver replay tests |
 
 After cloning, run these commands from `simics/` to start lesson 1 on
 your own branch.
