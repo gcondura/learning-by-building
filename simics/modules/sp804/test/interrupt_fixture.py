@@ -45,6 +45,7 @@ class Timer:
         self.clear = dev_util.Register_LE(bank, 0x0C, size=4)
         self.ris = dev_util.Register_LE(bank, 0x10, size=4)
         self.mis = dev_util.Register_LE(bank, 0x14, size=4)
+        self.bgload = dev_util.Register_LE(bank, 0x18, size=4)
         self.control.write(RUNNING & ~ENABLE)
         self.load.write(5)
         self.control.write(RUNNING)
