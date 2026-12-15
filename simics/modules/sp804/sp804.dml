@@ -38,6 +38,12 @@ bank regs {
             regs.Timer1Value.val = value;
             if (timer1_enabled())
                 base_cycles = SIM_cycle_count(dev.obj);
+            // §§2.2.8 and 3.2.1: interpret an active count of zero on
+            // Load as an immediate expiration, even while disabled.
+            if ((value & timer1_mask()) == 0) {
+                regs.Timer1RIS.val = 1;
+                timer1_update_irq();
+            }
             timer1_schedule();
         }
     }
@@ -272,7 +278,6 @@ method timer1_current_value() -> (uint64) {
         // Interpretation A (§3.2.2) also copies all 32 bits on reload.
         local uint64 reload = regs.Timer1Load.val;
         local uint64 period = reload & mask;
-        // §2.2.8: a zero Load generates an immediate interrupt (lesson 4).
         // Model choice: hold a zero active count and avoid modulo by zero.
         if (period == 0)
             return reload;
