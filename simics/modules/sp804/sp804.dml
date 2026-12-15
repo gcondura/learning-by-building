@@ -52,6 +52,21 @@ bank regs {
     param partial = false;
     param overlapping = false;
 
+    // Model choice: Table A-1 has no error response, so complete the access.
+    // Reads return 0 and writes are ignored (Preface: results unpredictable).
+    method unmapped_read(uint64 offset, uint64 bits, void *aux)
+        -> (uint64) throws {
+        log spec_viol, 1, Register_Read:
+            "read at %#x: reserved address or non-word access; reads 0", offset;
+        return 0;
+    }
+
+    method unmapped_write(uint64 offset, uint64 value, uint64 bits,
+                          void *aux) throws {
+        log spec_viol, 1, Register_Write:
+            "write at %#x: reserved address or non-word access; ignored", offset;
+    }
+
     register Timer1Load size 4 @ 0x00 is timer_load { param counter = timer1; }
     register Timer1Value size 4 @ 0x04 is timer_value { param counter = timer1; }
     register Timer1Control size 4 @ 0x08 is timer_control { param counter = timer1; }
