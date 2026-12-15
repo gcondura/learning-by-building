@@ -29,8 +29,10 @@ connect TIMINT1 is signal_connect {
 bank regs {
     // Simplification (ARM DDI 0271D, §3.2.1 and §3.2.2):
     // Update the software-visible Value immediately on a Load write.
-    // Start counting from that write without delaying the internal load
-    // until the next enabled TIMCLK edge.
+    // The model starts counting at the next divided tick. Hardware loads
+    // the count at the next enabled TIMCLK edge. The first decrement and
+    // interrupt can therefore occur about one enabled edge earlier in the
+    // model. The manual does not specify the exact difference.
     register Timer1Load size 4 @ 0x00 is write {
         param init_val = 0x00000000;
 
@@ -111,6 +113,24 @@ bank regs {
     register Timer1MIS size 4 @ 0x14 is (read_only, read) {
         method read() -> (uint64) {
             return timer1_masked();
+        }
+    }
+    // §3.2.7: a second way to write Timer1Load. Reads return Load's value
+    // (§3.2.1), so BGLoad stores nothing of its own and has no attribute.
+    register Timer1BGLoad size 4 @ 0x18 is (read, write, get) {
+        param configuration = "none";
+
+        method get() -> (uint64) {
+            return regs.Timer1Load.val;
+        }
+
+        // §2.2.6: the running countdown continues; only later reloads use
+        // the new value. Re-base first so past periods keep the old one.
+        method write(uint64 value) {
+            if (timer1_enabled())
+                timer1_rebase();
+            regs.Timer1Load.val = value;
+            timer1_schedule();
         }
     }
 }
