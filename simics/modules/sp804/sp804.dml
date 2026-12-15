@@ -20,6 +20,11 @@ param documentation = "A model of the Arm Dual-Timer Module (SP804),"
     + " timer 1's counting and interrupt registers. It supports 16-bit"
     + " and 32-bit counting in free-running, periodic and one-shot modes.";
 
+// ARM DDI 0271D, Table A-2: active-high timer 1 interrupt output.
+connect TIMINT1 is signal_connect {
+    param documentation = "Timer 1 interrupt receiver.";
+}
+
 bank regs {
     // Simplification (ARM DDI 0271D, §3.2.1 and §3.2.2):
     // Update the software-visible Value immediately on a Load write.
@@ -75,6 +80,7 @@ bank regs {
                 log spec_viol: "TimerPre = 11 is undefined; using divide by 256";
             if (!was_enabled && enable)
                 base_cycles = SIM_cycle_count(dev.obj);
+            timer1_update_irq();
         }
     }
 
@@ -82,6 +88,7 @@ bank regs {
     register Timer1IntClr size 4 @ 0x0C is (write_only, write) {
         method write(uint64 value) {
             regs.Timer1RIS.val = 0;
+            timer1_update_irq();
         }
     }
 
@@ -93,9 +100,18 @@ bank regs {
     // §3.2.6: apply the current interrupt mask on every read.
     register Timer1MIS size 4 @ 0x14 is (read_only, read) {
         method read() -> (uint64) {
-            return regs.Timer1RIS.val & regs.Timer1Control.IntEnable.val;
+            return timer1_masked();
         }
     }
+}
+
+// §3.2.6: MIS and TIMINT1 use the same masked status.
+method timer1_masked() -> (uint1) {
+    return regs.Timer1RIS.val & regs.Timer1Control.IntEnable.val;
+}
+
+method timer1_update_irq() {
+    TIMINT1.set_level(timer1_masked());
 }
 
 param TIMER_EN = 1 << 7;
