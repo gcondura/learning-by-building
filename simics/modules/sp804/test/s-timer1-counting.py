@@ -18,6 +18,7 @@ val = dev_util.Register_LE(bank, 0x04, size=4)
 control = dev_util.Register_LE(bank, 0x08, size=4)
 
 TIMER_EN = 1 << 7
+TIMER_SIZE = 1 << 1
 reset_control = control.read()
 stest.expect_equal(reset_control, 0x20, 'Control after reset')
 
@@ -42,8 +43,8 @@ load.write(100)
 simics.SIM_continue(10)
 stest.expect_equal(val.read(), 90, 'Value after reloading while enabled')
 
-control.write(reset_control)
+control.write(reset_control | TIMER_SIZE)
 load.write(10)
-control.write(reset_control | TIMER_EN)
+control.write(reset_control | TIMER_SIZE | TIMER_EN)
 simics.SIM_continue(11)
 stest.expect_equal(val.read(), 0xFFFFFFFF, '32-bit wrap one tick after zero')
