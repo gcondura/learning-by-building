@@ -2,7 +2,8 @@
 
 This brief describes the project and its sources. For a lesson, use the
 [tutoring instructions](README.md#start-your-tutoring-session) and ask the
-agent to read [`AGENTS.md`](AGENTS.md) and this brief.
+agent to read [`AGENTS.md`](AGENTS.md) and this brief from the same
+revision of the project's `main` branch.
 
 ## Goal
 
@@ -179,9 +180,9 @@ Simics are trademarks of Intel Corporation or its subsidiaries.
 
 ## How each lesson works
 
-Each lesson is one new agent session, started from that lesson's prompt. The
-same steps serve the maintainer writing the project and a reader following it
-later.
+Start each lesson in a new agent session. The tutor reads the lesson
+prompt and teaching templates from the revision selected at the start of
+the session. The learner keeps the model and tests on a personal branch.
 
 1. Use the [starting tag and current prompt](README.md#lesson-starting-points).
    Start with the learner's background in lesson 1 or two or three questions

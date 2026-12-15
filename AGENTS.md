@@ -4,8 +4,47 @@ Instructions for any AI agent working in this repository. They apply to every
 session; the lesson prompts in `simics/modules/sp804/prompts/` add the goal of
 one lesson on top of them.
 
-Read [`BRIEF.md`](BRIEF.md) first: it defines the project, the device, the
-lesson outline, and the source rules.
+Read [`BRIEF.md`](BRIEF.md) first for the project, device, lesson outline
+and source rules. In a lesson, use the revision selected below.
+
+## Teaching materials for a lesson
+
+Use the commit recorded by the [session prompt](README.md#start-your-tutoring-session)
+throughout the session. If the learner pasted a full lesson prompt directly,
+use the revision it selects. Only if no revision has been selected yet,
+run these commands once from `simics/` with the original project's remote
+(normally `origin`).
+
+```bash
+if git fetch --no-tags origin main; then
+    git rev-parse FETCH_HEAD
+else
+    echo "Fetch failed. Cached instructions may be out of date." >&2
+    git rev-parse --verify origin/main
+fi
+```
+
+Record the resulting commit hash. Tell the learner if using a cached copy.
+If no revision is available or a file is missing, ask for the missing
+instructions. Never silently fall back to the tag's tutoring rules.
+
+Read each file with `git show <recorded-commit>:<path>` using paths relative
+to the repository root. Read the rules once, then the brief and the prompt
+for the requested two-digit lesson number. Use the same revision for every
+teaching file below, including references within the prompt.
+
+- `AGENTS.md` and `BRIEF.md`
+- `simics/modules/sp804/prompts/lesson-NN-start.md`
+- The selected mode in the same directory, `desk-mode.md` or `running-mode.md`
+- The templates `lesson-summary.md` and `lesson-start.md` there when wrapping up
+
+These instructions supersede older teaching instructions in the checkout.
+Use the learner's branch for the model, tests, snapshots, prior chapters
+and all edits. Keep the reference solution on `main` out of the exercise.
+Check `git status --short --branch` and compare the model
+with the prompt's starting snapshot. If the starting point looks wrong,
+explain the difference before proceeding. Never switch branches, restore
+a snapshot or overwrite work to load teaching materials.
 
 ## Your role
 

@@ -8,19 +8,26 @@ itself, and the tutoring rules are already in [`AGENTS.md`](../../../../AGENTS.m
 ```text
 Lesson NN of the SP804 project: <lesson title>.
 
-Read AGENTS.md and BRIEF.md in the repository root. In lesson 1, ask
-about my background. From lesson 2 on, open with two or three questions
-from the previous chapter's Self-check. Wait for my answers and discuss
-them before introducing new material.
+Use the teaching revision already recorded for this session. If none,
+run git fetch --no-tags origin main once from simics/ and record the
+hash from git rev-parse FETCH_HEAD. If the fetch fails, warn me and use
+git rev-parse origin/main instead. If unavailable, ask for the files.
+Use git show <recorded-commit>:<path> for AGENTS.md, BRIEF.md and all
+prompts and templates. They supersede older teaching rules here. Stay
+on my branch and preserve my model, tests and work in progress.
+
+In lesson 1, ask about my background. From lesson 2 on, open with two
+or three questions from the previous chapter's Self-check. Wait for my
+answers and discuss them before introducing new material.
+
+Let me edit unless I explicitly ask you to. Review each change with me.
+Before every build, test or experiment, ask for my prediction, wait for
+my answer and compare it with the result.
 
 About me (fill in or delete):
 - Background: <for example: software engineer, no hardware experience>
 - Pace: <for example: one hour, stop after the first working test>
 - Mode: <desk or running>. Follow simics/modules/sp804/prompts/<mode>-mode.md.
-
-Let me write the changes unless I explicitly ask you to edit. Review
-each change with me. Ask for my prediction before every build, test
-or experiment, wait for it and compare it with the result.
 
 Objective:
 <one or two sentences: the behavior the model gains in this lesson>

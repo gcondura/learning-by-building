@@ -65,8 +65,9 @@ the module it loaded first.
 
 [Start a lesson on your own branch](../../../README.md#start-a-lesson)
 from the preceding tag. The tagged model already matches the starting
-snapshot. Copy the snapshot over `sp804.dml` only to reset the model after
-saving your work. A snapshot leaves the tests, prompts and chapters unchanged.
+snapshot. Use the [session prompt](../../../README.md#start-your-tutoring-session)
+from `main` to load the current teaching materials. Compare the snapshot
+with your model before resuming and preserve any work in progress.
 
 ## Lessons
 

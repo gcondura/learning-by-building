@@ -2,6 +2,7 @@
 
 Learn how hardware works by modeling the Arm SP804 dual timer. These eight
 lessons are for software developers with no prior hardware experience.
+The learning materials are free. You’ll need Linux and an AI coding agent.
 
 An AI coding agent tutors you as you read the timer manual, predict what
 will happen and write the model in Device Modeling Language (DML) 1.4 for
@@ -12,13 +13,17 @@ replaying the Linux driver's register accesses.
 
 ## Start a lesson
 
-Keep this README open on GitHub’s `main` branch. You’ll use the current
-tutoring instructions here even after switching to a lesson’s starting code.
+Keep this README open on GitHub’s `main` branch. Each lesson starts with
+code from a fixed tag. Your tutor reads the latest instructions from
+`main` without switching your branch or replacing your files.
 
 ### What you need
 
 - A Linux machine with Git, Bash, curl, tar, sha384sum, Make, GCC and
   Python 3.10 or later with `venv` and `ensurepip`.
+  The Make workflow below works without CMake on Simics Base 7.113.0.
+- Space for about 750 MiB of downloads and 1.3 GiB of installed packages
+  for release 2026.42, plus room for extraction, the cache and your builds.
 - An AI coding agent that can read your checkout and run commands.
 - Your own copy of the [Arm SP804 manual, ARM DDI 0271D (PDF)](https://documentation-service.arm.com/static/5e8e2102fd977155116a4aef).
 
@@ -45,10 +50,15 @@ project. Run `simics/scripts/install-simics.sh --help` for other options.
 simics/scripts/install-simics.sh --accept-license --install-dir "$HOME/simics" --setup-project
 ```
 
-The package manager may skip an unsigned optional package. Check that the
-script confirms Simics Base is installed and prints the next steps.
+For release 2026.42 you may see
+`Error: User aborted installation of unsigned package: simics-pkg-1015-7.0.9-linux64.ispm`.
+The installer skips that optional package. Continue once the script confirms
+Simics Base is installed and project setup succeeded.
 
 ### Build and test
+
+The installer prints `make` and `./bin/test-runner` for the entire project.
+The commands below limit both steps to the SP804 module.
 
 Before building, predict what the compiler will do with a device that has
 no registers. Before running the test, predict whether Simics can load it.
@@ -62,32 +72,37 @@ make sp804
 ```
 
 Expect **one passing test** at the start of lesson 1 and **34** on the
-finished project. In each new shell, enter `simics/` and activate the
-environment again before building.
+finished project. The repeated `Using host Python 'python3' from PATH`
+message is informational. In each new shell, enter `simics/` and activate
+the environment again before building.
 
 ### Start your tutoring session
 
-Open the repository root in your coding agent and give it access to the
-manual. Paste the following instructions together with the text block from
-the [lesson 1 prompt](simics/modules/sp804/prompts/lesson-01-start.md).
-Fill in “About me” or delete it. For later lessons, use the same instructions
-with the corresponding prompt from the [table below](#lesson-starting-points).
+Open the repository root in your coding agent, give it access to the
+manual and paste this one prompt. For later lessons, change the lesson
+number. You can add your background, pace and preferred mode.
 
 ```text
-Read AGENTS.md and BRIEF.md in this checkout and act as my tutor.
-In lesson 1, ask about my background. From lesson 2 on, start with two
-or three questions from the previous chapter’s Self-check. Wait for my
-answers and discuss them before introducing new material.
-Cite ARM DDI 0271D by section and page or table. If your explanation
-conflicts with the manual, correct it. If two passages disagree, let me
-compare them before you explain your interpretation.
-Let me write the changes unless I explicitly ask you to edit. Review each
-change with me. Before every build, test or experiment, ask for my
-prediction and wait. Compare the result with it and run the full suite.
-At the end, ask for my notes and help me turn them into a chapter.
-Save the snapshot and prepare the next prompt, or list follow-up work
-after lesson 8.
+Tutor me through SP804 lesson 1. From simics/, record the commit from:
+git fetch --no-tags origin main && git rev-parse FETCH_HEAD
+If the fetch fails, warn me and use git rev-parse origin/main instead.
+If neither works, ask for the current instructions. Read AGENTS.md with
+git show <recorded-commit>:AGENTS.md and follow its lesson instructions
+from that same commit, overriding older tutoring rules in this checkout.
+Check my progress first. Stay on my branch and preserve my work.
 ```
+
+This assumes `origin` points to `gcondura/learning-by-building`. If you
+use a fork, substitute the remote for the original project in both places.
+If the fetch fails, the tutor can use the last fetched copy with a warning.
+If no copy is available, reconnect and retry or supply the teaching files
+listed in the [tutoring rules](AGENTS.md#teaching-materials-for-a-lesson).
+
+The tutor uses one revision of the teaching materials for the session.
+It checks your branch against the starting snapshot and uses your local
+model, tests and completed chapters. Lesson 1 starts with your background.
+Later lessons open with questions from the previous chapter. You make the
+changes, the tutor reviews them and you predict each result before testing.
 
 ### Continue to the next lesson
 
@@ -99,9 +114,9 @@ git diff HEAD sp804-lesson-01 -- modules/sp804/sp804.dml
 git switch -c my-lesson-02 sp804-lesson-01
 ```
 
-Your work stays on `my-lesson-01`. Start a new agent session with the
-[lesson 2 prompt](simics/modules/sp804/prompts/lesson-02-start.md) and the
-[tutoring instructions](#start-your-tutoring-session) from `main`.
+Your work stays on `my-lesson-01`. Start a new session with the
+[same tutoring prompt](#start-your-tutoring-session), changing the lesson
+number to 2.
 
 ## Lesson starting points
 

@@ -6,9 +6,20 @@ Fill in "About me" first, or delete what you do not want to say.
 ```text
 Lesson 4 of the SP804 project: interrupts.
 
-Read AGENTS.md and BRIEF.md in the repository root. Start with two
-or three questions from the Self-check in the lesson 3 chapter. Wait for
-my answers and discuss them before introducing new material.
+Use the teaching revision already recorded for this session. If none,
+run git fetch --no-tags origin main once from simics/ and record the
+hash from git rev-parse FETCH_HEAD. If the fetch fails, warn me and use
+git rev-parse origin/main instead. If unavailable, ask for the files.
+Use git show <recorded-commit>:<path> for AGENTS.md, BRIEF.md and all
+prompts and templates. They supersede older teaching rules here. Stay
+on my branch and preserve my model, tests and work in progress.
+
+Start with two or three questions from the Self-check in the lesson 3
+chapter. Wait for my answers and discuss them before introducing new material.
+
+Let me edit unless I explicitly ask you to. Review each change with me.
+Before every build, test or experiment, ask for my prediction, wait for
+my answer and compare it with the result.
 
 About me (fill in or delete):
 - Background: <for example: software engineer, no hardware experience>
