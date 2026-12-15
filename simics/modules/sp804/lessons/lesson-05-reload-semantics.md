@@ -295,7 +295,7 @@ Building and testing:
 | 1: new test, `0x18` unmapped | Fails on the first `BGLoad` write with an access error | As predicted: trapped `spec-viol`, 17 passed, 1 failed |
 | 2: add `Timer1BGLoad` | All 18 pass | As predicted |
 | 2: without the re-base | First failure: `Value` 85 instead of 5 | Tutor reported this failure. No separate learner run |
-| 2: without `configuration = "none"` | Suite passes; the attribute reads 100 through `get()` | Tutor confirmed the prediction. No separate learner run |
+| 2: without `configuration = "none"` | Suite passes; the attribute reads 100 through `get()` | The tutor agreed with the reasoning. The learner did not run this variant |
 | 3: second reload | Passes unchanged; `Value` 1 at 129, 100 at 130; without re-base 80 at 130 | Passed with re-base. The prediction of 80 was not run |
 | 4: `Load` 10 then `BGLoad` 20 | `Value` 10; reloads to 20 at +10 and +30; `Load` reads 20 | Passed |
 | 4: reverse order | Model reloads 10; §3.2.1 read order-free says 20 | Recorded as a model choice and tested |
@@ -353,7 +353,6 @@ call was restored and the suite passed.
   the incoming bits with the value from `get()` before calling `write()`.
   Here that means `Timer1Load.val`. Verify the device's handling of
   narrow accesses at `0x18` and enforce the documented access width.
-
 - **Two timers (lesson 6).** The `timer1_*` methods, the event, the
   connect and now `BGLoad` need a second instance, and `TIMINTC` is the OR
   of the two outputs.
