@@ -37,6 +37,9 @@ connect TIMINTC is signal_connect {
     param documentation = "Combined interrupt receiver.";
 }
 
+// Direct Simics attribute writes bypass update_irq() and the outputs.
+// A pre-lesson-6 checkpoint has no saved TIMINTC level. Restore does
+// not recompute it, even if TIMINT1 was high when saved.
 method update_combined() {
     TIMINTC.set_level(timer1.masked() | timer2.masked());
 }
@@ -91,6 +94,9 @@ param TIMER_EN = 1 << 7;
 // Table 3-2: TimerMode, TimerPre, TimerSize and OneShot.
 param COUNT_SETTINGS = (1 << 6) | (3 << 2) | (1 << 1) | 1;
 
+// ARM DDI 0271D §§2.2.2, 2.2.4. One frequency models shared TIMCLK.
+// We omit the separate TIMCLKEN1 and TIMCLKEN2 inputs and let each
+// prescaler divide the same stream of enabled edges.
 attribute timclk_frequency is uint64_attr {
     param documentation = "Effective TIMCLK frequency in Hz (ARM DDI 0271D,"
         + " §2.2.2). Rate changes preserve the current count.";
