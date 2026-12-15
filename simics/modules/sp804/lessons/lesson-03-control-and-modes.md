@@ -63,14 +63,15 @@ still hold a nonzero value.
 
 **The `TimerMode` contradiction.** Table 3-2 says `TimerMode` = 0 is
 free-running and 1 is periodic. The paragraphs "Free-running mode" and
-"Periodic mode" in §2.2.6 say the opposite. The model follows Table 3-2,
-because:
+"Periodic mode" in §2.2.6 say the opposite. Three observations support
+the choice to follow Table 3-2.
 
-1. the reset summary in §2.2.6 says the timer resets in free-running mode,
-   and the reset value `0x20` (Table 3-1) has bit 6 clear;
-2. the Linux driver sets bit 6 to select periodic mode
-   (`timer-sp.h`, `sp804_set_periodic()`);
-3. the lesson 2 test enabled the timer with bit 6 clear and saw a
+1. The reset summary in §2.2.6 says the timer resets in free-running mode,
+   and the reset value `0x20` (Table 3-1) has bit 6 clear.
+2. In Linux v7.3, [`sp804_set_periodic()` in timer-sp804.c](https://github.com/torvalds/linux/blob/v7.3/drivers/clocksource/timer-sp804.c#L196-L205)
+   selects periodic mode using [`TIMER_CTRL_PERIODIC` from timer-sp.h](https://github.com/torvalds/linux/blob/v7.3/drivers/clocksource/timer-sp.h#L26),
+   which sets bit 6.
+3. The lesson 2 test enabled the timer with bit 6 clear and saw a
    free-running wrap. This only shows what our model already assumed, so
    it is the weakest of the three.
 
