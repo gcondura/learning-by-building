@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # Model choice (ARM DDI 0271D §§2.2.6, 3.2.1): BGLoad zero leaves
 # the current countdown and its interrupt deadline unchanged.

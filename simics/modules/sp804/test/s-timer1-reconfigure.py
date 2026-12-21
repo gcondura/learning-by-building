@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # Changing active timer settings (ARM DDI 0271D, §3.2.3 caution).
 

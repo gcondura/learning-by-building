@@ -1,4 +1,4 @@
-// © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+// © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 //
 // Lesson 0 starting point: an Arm SP804 dual timer (ARM DDI 0271D) device
 // with no registers yet. It builds, loads, and can be instantiated; lesson 1

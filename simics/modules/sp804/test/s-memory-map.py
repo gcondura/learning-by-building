@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # ARM DDI 0271D, Table 3-1 and §3.2.8 (p. 3-8, 4 KB footprint).
 # Simics Reference Manual, memory-space class, map attribute.

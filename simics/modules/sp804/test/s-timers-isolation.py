@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # Independent counters and interrupt outputs on one SP804
 # (ARM DDI 0271D, §2.2.2, Tables 3-1 and A-2).

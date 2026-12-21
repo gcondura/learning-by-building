@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # Identification registers (ARM DDI 0271D, Table 3-1, §3.2.8 Tables 3-6
 # to 3-9 and §3.2.9 Tables 3-10 to 3-13).

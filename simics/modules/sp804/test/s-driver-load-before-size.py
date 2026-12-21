@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # A driver sequence whose result depends on a model choice. After a
 # shutdown (Control 0, so TimerSize = 0: 16-bit), the Linux driver writes

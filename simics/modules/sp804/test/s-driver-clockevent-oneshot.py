@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # The Linux clockevent device in one-shot mode (Linux v7.3, timer-sp804.c:
 # sp804_set_next_event, sp804_shutdown as set_state_oneshot, and

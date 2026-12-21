@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # Word accesses only (ARM DDI 0271D, Preface "Register fields", p. xii,
 # and Table A-1, p. A-2). For unsupported accesses the model logs

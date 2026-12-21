@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # Immediate expiration on a zero active Load (ARM DDI 0271D,
 # §§2.2.7–2.2.8 and 3.2.1, including the model choices for width and enable).

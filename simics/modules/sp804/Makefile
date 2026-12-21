@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # Build file for the sp804 module. The variables are described in the
 # Simics Model Builder User's Guide, "Module Makefiles".

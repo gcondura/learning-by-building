@@ -1,4 +1,4 @@
-// © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+// © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 //
 // End of lesson 6: an Arm SP804 dual timer (ARM DDI 0271D) device with
 // both timers' counting, interrupt and background load registers (Table 3-1,

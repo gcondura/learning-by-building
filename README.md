@@ -1,8 +1,9 @@
 # Learning by Building
 
-Learn how hardware works by modeling the Arm SP804 dual timer. These eight
-lessons are for software developers with no prior hardware experience.
-The learning materials are free. You’ll need Linux and an AI coding agent.
+These are my notes from learning how hardware works by modeling the Arm
+SP804 dual timer, organised as eight lessons you can follow. They’re written
+for software developers with no prior hardware experience. You’ll need Linux
+and an AI coding agent.
 
 An AI coding agent tutors you as you read the timer manual, predict what
 will happen and write the model in Device Modeling Language (DML) 1.4 for

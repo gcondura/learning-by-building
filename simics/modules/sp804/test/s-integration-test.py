@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # Integration test output selection (ARM DDI 0271D, Figure 4-1,
 # §§4.3.1–4.3.2, Tables 4-1 and 4-2).

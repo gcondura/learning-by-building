@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # What Linux does before using the timers (Linux v7.3): the AMBA bus code
 # reads the identification words (drivers/amba/bus.c, amba_read_periphid),

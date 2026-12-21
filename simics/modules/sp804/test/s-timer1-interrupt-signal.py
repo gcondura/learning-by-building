@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # TIMINT1 follows masked status (ARM DDI 0271D, §3.2.6 and Table A-2).
 

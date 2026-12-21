@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # Replays, through a memory space, the register accesses that the Linux
 # timer-sp804 driver makes (Linux v7.3, commit c03c1a14,

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# © 2026 gcondura
+# © 2026 Cristian Condurache
 #
 # Download and install the public Intel Simics simulator release on a Linux host.
 #

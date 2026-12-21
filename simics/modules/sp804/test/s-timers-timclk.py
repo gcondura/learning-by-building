@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # ARM DDI 0271D §2.2.2. Both counters share TIMCLK. The model preserves
 # elapsed ticks when the effective frequency changes.

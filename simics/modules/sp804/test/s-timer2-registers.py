@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # Timer 2 reset and Load readback (ARM DDI 0271D, Table 3-1, §§3.2.1–3.2.2).
 

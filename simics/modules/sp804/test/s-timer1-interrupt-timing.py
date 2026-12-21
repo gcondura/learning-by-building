@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # Timer 1 zero arrivals (ARM DDI 0271D, §§2.2.5–2.2.7, Figure 2-8).
 

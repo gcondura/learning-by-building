@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # The Linux clockevent device in periodic mode (Linux v7.3, timer-sp804.c:
 # sp804_clockevents_init, sp804_set_periodic, sp804_shutdown and

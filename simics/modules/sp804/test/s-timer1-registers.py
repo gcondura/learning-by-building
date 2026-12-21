@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # Timer 1 reset and software accesses (ARM DDI 0271D, Table 3-1,
 # sections 3.2.1 and 3.2.2).

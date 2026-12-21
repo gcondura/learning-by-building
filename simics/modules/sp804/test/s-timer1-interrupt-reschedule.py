@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # ARM DDI 0271D §§2.2.5–2.2.7, 3.2.1 and 3.2.3. Live control changes
 # follow the lesson 3 model choice to preserve the remaining count.

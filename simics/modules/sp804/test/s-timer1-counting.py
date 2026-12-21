@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # Timer 1 enable and hold (ARM DDI 0271D, §2.2.6 and Tables 3-1 and 3-2).
 

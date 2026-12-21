@@ -1,4 +1,4 @@
-# © 2026 gcondura. MIT licence; see LICENSE at the repository root.
+# © 2026 Cristian Condurache. MIT licence; see LICENSE at the repository root.
 #
 # The Linux clocksource and sched_clock on an SP804 (Linux v7.3,
 # timer-sp804.c, sp804_clocksource_and_sched_clock_init and sp804_read;
